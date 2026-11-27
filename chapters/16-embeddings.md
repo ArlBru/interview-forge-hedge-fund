@@ -26,6 +26,14 @@ Procurement wanted a name: "Which is the best vector database?" The honest answe
 >
 > **The bridge.** An embedding is a map of meaning flattened into numbers, and every model makes Mercator's bargain differently. A general web model may put "short" near "brief" when the fund needs it near "borrow" and "squeeze". So choose the projection for the voyage: test candidate models on your own queries, mind the dimension and the cost of storing it, and remember that the index holding it must respect information barriers.
 
+![Sketch after Vertumnus](../art/paintings/embeddings.svg)
+
+> **The painting (add-on): *Vertumnus***, Giuseppe Arcimboldo, 1591, Skokloster Castle, Sweden.
+>
+> Arcimboldo painted the Holy Roman Emperor Rudolf II as Vertumnus, the Roman god of the seasons, entirely out of produce: a gourd for the forehead, pears for cheeks, cherries and mulberries for eyes, a garland of grain and flowers for hair. Up close it's a market stall. Step back and it's unmistakably a face, and a flattering one.
+>
+> **In the picture.** An embedding works the same trick in reverse: it turns a document into a list of features, each meaningless alone, that together make a recognisable face. Different models choose different fruit, which is why the embedding model must be tested on the fund's own queries, and why its store must keep each face behind the right information barrier.
+
 ### The embedding model: criteria, in priority order
 
 - **Retrieval quality on your data.** Public leaderboards (MTEB retrieval tasks) give you a shortlist. Your own golden set of 100–300 real questions with labelled source chunks gives the decision. Measure recall@k and nDCG.

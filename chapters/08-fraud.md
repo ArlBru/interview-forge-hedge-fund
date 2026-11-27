@@ -26,6 +26,14 @@ The regulator's letter was polite. Optional Stopping's surveillance system had m
 >
 > **The bridge.** Market abuse often hides in the silence. A spoofer's large orders are placed and cancelled, so they never trade, and a fills-only model never sees them. An insider looks like any familiar account until you notice the trade came just before the announcement. So surveillance models the orders that didn't execute, the links between accounts that look independent, and the labels we never get to see because we blocked the trade.
 
+![Sketch after The Cheat with the Ace of Diamonds](../art/paintings/fraud.svg)
+
+> **The painting (add-on): *The Cheat with the Ace of Diamonds***, Georges de La Tour, c. 1636–38, Louvre, Paris.
+>
+> La Tour's card table is a silent conspiracy. A rich young man studies his cards. A courtesan glances sideways at her maid, the maid glances at the cheat, and the cheat, looking straight at us, slides an ace of diamonds from behind his back. No one says anything. Everything is in the glances.
+>
+> **In the picture.** Market abuse hides the same way. One account looks innocent; the conspiracy is in the links between accounts, the orders placed and cancelled, the timing that lines up a little too well. I've drawn the glances as a graph, because that's how surveillance finds rings: shared owners, devices and timing, connected components, and the hidden card that never shows up in the fills.
+
 ### A design formula for any business scenario
 
 The AIMLInterviews guide recommends a nine-step formula for ML system design. It's a strong spine for Bain's Round 4, and here it is applied to fraud and market abuse:

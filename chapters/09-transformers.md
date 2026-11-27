@@ -28,6 +28,14 @@ The best gap-risk signal wasn't in the table. It was in free text: the CFO on th
 >
 > **The bridge.** Self-attention is Indra's net for a sentence. Each token's new meaning is a weighted reflection of every other token: "guidance" in a CFO's sentence is coloured by "cut", "again" and "comfortable". The weights are learned, so some reflections shine and others fade, and the query and key matrices decide which jewel looks at which. Tie them together and every reflection becomes mutual, which language isn't.
 
+![Sketch after The Last Supper](../art/paintings/transformers.svg)
+
+> **The painting (add-on): *The Last Supper***, Leonardo da Vinci, 1495–98, Santa Maria delle Grazie, Milan.
+>
+> Leonardo chose the instant after Christ says, "One of you will betray me." The sentence goes through the table like a shock wave. The twelve apostles react in four groups of three, each figure turning, recoiling, questioning, and each one's meaning depends on who he's turned towards. Judas, clutching his purse, leans back into shadow.
+>
+> **In the picture.** That's a self-attention layer. One phrase enters; every token updates its meaning by looking at every other token, some strongly (the bright lines), most faintly. The apostles in groups of three are attention heads, each tracking a different relationship. In a CFO's sentence, "guidance" turns towards "cut" and "again" in the same way.
+
 ### The architecture
 
 - **Tokens to vectors.** Token embeddings plus position information: sinusoidal or learned in the original, rotary (RoPE) in most modern LLMs.

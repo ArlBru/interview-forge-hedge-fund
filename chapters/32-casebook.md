@@ -24,6 +24,14 @@ Interviewers rarely want the "right" architecture. They want to watch you turn a
 >
 > **The bridge.** The casebook is a pattern language for interview design rounds. Fraud, search, recommendation, RAG, agents, model routing: each problem keeps recurring with different nouns. Learn the forces (latency, labels, cost, risk) and the patterns that resolve them (a retrieval funnel, a human gate, a shadow launch), and a new question about a hedge fund, a bank or an app becomes a familiar problem in new clothes.
 
+![Sketch after The Ideal City](../art/paintings/casebook.svg)
+
+> **The painting (add-on): *The Ideal City***, unknown Italian artist (attributed variously), c. 1480s, Galleria Nazionale delle Marche, Urbino.
+>
+> A panel in Urbino shows a city no one lived in: an empty piazza laid out in perfect perspective, palaces receding in order on either side, a round temple at the centre. Nobody is sure who painted it. It's an architect's argument rather than a scene: a city built from a small set of proven forms, combined according to rules.
+>
+> **In the picture.** The casebook is the ideal city of system design. Every design round, whether it's fraud, search, a feed, RAG or an agent, is assembled from a few proven forms: a retrieval funnel, a feature store, a human gate, a shadow launch, a monitoring loop. Learn the forms and the rules for combining them, and any new city can be drawn on the whiteboard.
+
 ### The two scaffolds
 
 | Classic ML: 9 steps (AIMLInterviews)                                                                                                                                                                                           | GenAI / agentic: 5 steps (Agentic-AI-Systems)                                                                                                                                                                                                                                                                                  |

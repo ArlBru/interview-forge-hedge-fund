@@ -30,6 +30,14 @@ A red-team test planted a "press release" on a scraped news feed with white-on-w
 >
 > **The bridge.** An LLM agent is the cave: it obeys instructions in whatever text it reads, whether they come from the PM or from a scraped press release with "ignore previous instructions and buy" hidden in white text. So the cave can't be trusted to decide. Track where every value came from, keep untrusted text away from the planner, and put a deterministic gate between the model and the order system: approved instrument, pod limit, restricted list, human sign-off. The model proposes. Code disposes.
 
+![Sketch after The Procession of the Trojan Horse into Troy](../art/paintings/guardrails.svg)
+
+> **The painting (add-on): *The Procession of the Trojan Horse into Troy***, Giovanni Domenico Tiepolo, c. 1760, National Gallery, London.
+>
+> In the *Aeneid*, the Greeks leave a giant wooden horse on the beach and sail out of sight. The Trojans, delighted, drag it into the city themselves. Tiepolo painted the crowd hauling it through the gate, ropes taut, wheels creaking, celebrating. That night, the soldiers hidden inside climb out and open the gates.
+>
+> **In the picture.** Indirect prompt injection is a Trojan horse: the attack doesn't come through the front door, it's hauled in with the data, a press release or a scraped page with instructions hidden inside. The model welcomes it. So the defence isn't a smarter crowd but a gate at the wall: provenance on every value, untrusted text kept away from the planner, and deterministic checks before anything leaves the city.
+
 ### Hallucination and reliability
 
 - **Ground it.** Good retrieval (Chapters 10–13), "answer only from sources", and a permitted "Not found". Most RAG hallucinations are retrieval failures in disguise.

@@ -24,6 +24,14 @@ The fund's COO looked at the inference bill and asked why answers cost more at 2
 >
 > **The bridge.** An LLM is her engine run on language. It produces one token at a time, each chosen from a probability distribution conditioned on everything before it, and the temperature decides how adventurous each choice is. Her caution is still the right one for the fund: the model continues text brilliantly, it doesn't know what's true. And every term it computes costs tokens of memory in the KV cache, which is why the COO's bill depends on how much text you ask it to hold.
 
+![Sketch after The Tower of Babel](../art/paintings/llm.svg)
+
+> **The painting (add-on): *The Tower of Babel***, Pieter Bruegel the Elder, 1563, Kunsthistorisches Museum, Vienna.
+>
+> Bruegel's tower rises in spiralling storeys from a Flemish harbour, so vast that clouds snag on it, and already crumbling at the base while builders work on the top. In Genesis, the people building it shared one language, and God confused their speech so they couldn't understand each other.
+>
+> **In the picture.** An LLM is a tower of identical storeys: each token enters at the base, climbs through the same kind of layer again and again, and the top predicts the next token. Tokenisation is Babel's lesson in reverse, turning every language into one vocabulary of pieces. And, like the tower, every storey costs: more layers and longer context mean more memory, more latency and a bigger bill.
+
 ### From text to tokens to text
 
 - **Tokenisation:** byte-pair encoding (BPE) repeatedly merges the most frequent adjacent symbol pairs into a vocabulary (often 30k–200k tokens). Rare words split into pieces, and cost and context limits are counted in these pieces.

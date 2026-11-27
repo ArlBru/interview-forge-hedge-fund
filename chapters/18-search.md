@@ -24,6 +24,14 @@ PMs asked for one button: open a position or a market event, see the ten most si
 >
 > **The bridge.** That's what PMs asked for: open a position and see the ten most similar past episodes, a similar company, a similar setup, a similar headline, and how each one played out. The craft is in defining "similar": retrieve cheaply from millions with embeddings and filters, rank precisely with richer features, and learn from what PMs open. A history rhymes only if you've indexed it.
 
+![Sketch after A Rake's Progress](../art/paintings/search.svg)
+
+> **The painting (add-on): *A Rake's Progress***, William Hogarth, 1732–34, Sir John Soane's Museum, London.
+>
+> Hogarth told stories in series. In eight paintings, young Tom Rakewell inherits a fortune, squanders it on fashion, gambling and a high-society marriage, lands in a debtors' prison and ends in Bedlam. People read the series like a novel, recognising the stages and knowing where they lead. It was so popular that Hogarth pushed for a law to protect engravings from piracy.
+>
+> **In the picture.** Similar-episode search is Hogarth for markets. A PM shows today's setup (a crowded short before earnings, a guidance cut, a sector sell-off), and the system finds past scenes that looked like it and shows how those stories ended. I've highlighted the matches. The craft is in defining which scenes count as similar, and in learning from which ones the PMs open.
+
 #### Offline and near-line
 
 **Ingest**Market and research data change-data-capture to the lake; click and "useful" events via Kafka

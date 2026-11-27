@@ -30,6 +30,14 @@ The interviewer cares less about the answer than about how you get there. Use th
 >
 > **The bridge.** Data structures and algorithms rounds are Euler's move: strip the story down to the structure that matters. An order book is two heaps (or sorted maps) of price levels. "Which tickers traded most in the last minute" is a heap over a sliding window. A price cache is an LRU: a hash map plus a linked list. Linked trading accounts are a graph, and union-find groups them. See the shape and the algorithm follows.
 
+![Sketch after Melencolia I](../art/paintings/dsa.svg)
+
+> **The painting (add-on): *Melencolia I***, Albrecht Dürer, 1514, engraving; impressions in many collections, including the British Museum.
+>
+> Dürer's engraving shows Melancholy as a winged figure, chin in hand, surrounded by unused tools: a plane, a saw, a hammer, a strange stone polyhedron, an hourglass. On the wall hangs a 4×4 magic square in which every row, column and diagonal sums to 34, and the bottom row reads 15 and 14: the year it was made.
+>
+> **In the picture.** The magic square is a data structure: the numbers are arranged so that a property holds everywhere and can be checked in one pass. Coding rounds reward that instinct. An order book is two sorted structures of price levels, a top-k is a heap, an LRU cache is a hash map plus a linked list. Choose the arrangement and the invariant does the work.
+
 ### Problem 1: second-largest element
 
 Clarify first: with \[4, 9, 9\], is the answer 9 or 4? Usually "second largest *distinct*" is meant, so 4. What should an empty list or \[5, 5\] return? Brute force: `sorted(set(nums))[-2]` is O(n log n) time and O(n) space. Optimal: one pass tracking the top two, O(n) time and O(1) space. Avoid `nums.remove(max(nums))`: it's two passes, it mutates the input, and it gets duplicates wrong.
@@ -298,7 +306,7 @@ print(clean[["ticker", "ret_pct", "ret_pct_missing", "ret_outlier"]].to_string(i
 
 📄 [`code/30-dsa/c48_python_basics.py`](../code/30-dsa/c48_python_basics.py). Output when run:
 
-    membership: list 6.72 ms vs set 2.3 µs | unique sectors ['energy', 'tech']
+    membership: list 6.96 ms vs set 2.2 µs | unique sectors ['energy', 'tech']
     lists can't be dict keys: unhashable type: 'list'
     numpy dtype: float64 | pandas dtypes: {'ticker': 'str', 'close': 'float64', 'sector': 'str'}
     pandas sits on numpy: ndarray
@@ -348,7 +356,7 @@ print("streamed total notional matches:", np.isclose(sum(b.notional.sum() for b 
 
 📄 [`code/30-dsa/c43_python.py`](../code/30-dsa/c43_python.py). Output when run:
 
-    loop 21 ms vs vectorised 2.7 ms  (same result: True)
+    loop 20 ms vs vectorised 2.6 ms  (same result: True)
        pod  trades   notional
     credit   50323 91569357.0
     equity   49621 89074597.0

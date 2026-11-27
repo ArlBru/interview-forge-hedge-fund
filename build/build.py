@@ -29,8 +29,22 @@ for cid in re.findall(r'<section class="band ch" id="([\w-]+)"', src):
     no = re.search(r'id="%s".*?<p class="no">(.*?)</p>' % cid, src, re.S).group(1)
     card = (f'<aside class="muse" aria-label="The muse: {title}"><div>{art}</div><div><p class="k">The muse</p><h4>{title}</h4>'
             f'<p>{story}</p><p class="bridge"><span>The bridge</span>{bridge}</p></div></aside>\n')
-    start = src.index(f'id="{cid}"'); pos = min(i for i in (src.find(k, start) for k in ('<h3', '<table', '<div class="flow"')) if i >= 0)
+    start = src.index(f'id="{cid}"'); end = src.find('<section', start); end = len(src) if end < 0 else end
+    c = [i for i in (src.find(k, start, end) for k in ('<h3', '<table', '<div class="flow"')) if i >= 0]
+    pos = min(c) if c else src.index('</dl></div>\n', start) + len('</dl></div>\n')
     src = src[:pos] + card + src[pos:]
     gal.append(f'<a href="#{cid}">{art}<span><small>{no}</small><br>{title}</span></a>')
-src = src.replace('@@GALLERY@@', ''.join(gal)); assert '@@' not in src
+src = src.replace('@@GALLERY@@', ''.join(gal))
+sys.path.insert(0, str(B)); import paintings
+pgal = []
+for cid in re.findall(r'<section class="band ch" id="([\w-]+)"', src):
+    pt, artist, year, where, art, scene, model = paintings.PAINTINGS[cid]
+    no = re.search(r'id="%s".*?<p class="no">(.*?)</p>' % cid, src, re.S).group(1)
+    card = (f'<aside class="painting" aria-label="The painting: {html.escape(pt)}"><div>{art}</div><div><p class="k">The painting · an add-on</p><h4>{pt}</h4>'
+            f'<p class="cred">{artist}, {year} · {where}. Sketch after the original, with the model drawn in.</p>'
+            f'<p>{scene}</p><p class="bridge"><span>In the picture</span>{model}</p></div></aside>\n')
+    start = src.index(f'id="{cid}"'); m = src.index('</aside>', src.index('<aside class="muse"', start)) + len('</aside>\n')
+    src = src[:m] + card + src[m:]
+    pgal.append(f'<a href="#{cid}">{art}<span><small>{no}</small><br>{pt}</span></a>')
+src = src.replace('@@PGALLERY@@', ''.join(pgal)); assert '@@' not in src
 (ROOT / "docs/index.html").write_text(src); print(len(src), "bytes")

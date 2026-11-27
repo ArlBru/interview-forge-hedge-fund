@@ -24,6 +24,14 @@ A pre-trained model has read the internet and will happily continue any text, in
 >
 > **The bridge.** Post-training is the same apprenticeship. Supervised fine-tuning is copying the master: thousands of good examples of following instructions. Preference training is the guild's judgement: humans or AI judges compare two answers and say which is better, and RLHF or DPO pushes the model towards what the guild prefers. For the fund's assistant, the guild includes compliance: it must cite, abstain, and refuse to touch restricted names.
 
+![Sketch after The Drawing Lesson](../art/paintings/posttraining.svg)
+
+> **The painting (add-on): *The Drawing Lesson***, Jan Steen, c. 1665, J. Paul Getty Museum, Los Angeles.
+>
+> In a cluttered studio full of casts and props, a painter leans over two young pupils, a boy and a girl, and corrects a drawing with his pen. It's a scene Jan Steen's Dutch audience would have recognised: learning a craft meant copying examples, then having a master tell you which version was better and why.
+>
+> **In the picture.** That's post-training in two steps. Supervised fine-tuning is copying good examples. Preference training is the master comparing two drafts and saying which is better, RLHF or DPO turning those judgements into updates. For the fund's assistant, the master's rules include: cite every figure, abstain when the evidence is missing, and never discuss restricted names.
+
 ### The pipeline
 
 - **Pre-training:** self-supervised next-token prediction on trillions of tokens. This is where knowledge comes from.

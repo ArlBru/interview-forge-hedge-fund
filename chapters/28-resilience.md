@@ -24,6 +24,14 @@ Earnings season, 9:31 a.m. New York. The LLM provider started returning HTTP 429
 >
 > **The bridge.** A GenAI service that retries instantly and forever is the oak: when the provider rate-limits at the open, every replica hammers it and the storm never ends. The reed backs off, with exponential delays and jitter, honours Retry-After, opens a circuit breaker during an outage, falls back to another model or a cached answer, and puts idempotency keys on anything that sends an order, so bending twice never trades twice.
 
+![Sketch after The Raft of the Medusa](../art/paintings/resilience.svg)
+
+> **The painting (add-on): *The Raft of the Medusa***, Théodore Géricault, 1818–19, Louvre, Paris.
+>
+> In 1816 the French frigate Méduse ran aground off West Africa. With too few lifeboats, about 150 people were put on a makeshift raft that was soon cut loose. After thirteen days, only a handful were alive when the brig Argus found them. Géricault painted the moment they see the ship: a pyramid of bodies rising towards one man waving a cloth at a speck on the horizon.
+>
+> **In the picture.** The Medusa's disaster was a failure of planning for failure: too few lifeboats, no fallback. A GenAI service needs its lifeboats before the storm: retries with backoff and jitter, a circuit breaker so a stricken provider isn't swamped, a fallback model or a cached answer on the horizon, and idempotency keys so a retried order is never sent twice.
+
 ### Failures and retries
 
 - **Classify errors.** Retry the transient ones: 429, 500–504, timeouts, dropped connections. Don't retry the permanent ones: 400 bad request, 401/403 auth, content-policy refusals. Fix those instead.

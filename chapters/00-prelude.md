@@ -28,6 +28,14 @@ On day one the chief risk officer asked the question every executive asks: "Are 
 >
 > **The bridge.** That's the prelude's lesson. One business problem, several families of method, and the data decides which fits. The fund's gap-risk question is supervised learning, its unlabelled oddities are anomaly detection, its transcripts need deep learning, and its decisions about when to sell are Pascal's backward induction, which we now call dynamic programming and reinforcement learning.
 
+![Sketch after The School of Athens](../art/paintings/foundations.svg)
+
+> **The painting (add-on): *The School of Athens***, Raphael, 1509–11, Stanza della Segnatura, Vatican.
+>
+> Raphael filled a Vatican wall with every school of Greek thought at once. At the centre, Plato points upwards to ideal forms while Aristotle holds his palm flat towards the earth and what can be observed. Around them, geometers, astronomers and logicians argue in their own groups, each doing a different kind of thinking under one roof.
+>
+> **In the picture.** I've labelled the groups as the families of machine learning: supervised, unsupervised, deep and reinforcement learning, each suited to a different kind of problem in the fund. Plato and Aristotle are the two ways in: start from a model of how the world works, or start from the data. Good engineering keeps both in the room.
+
 ### Traditional ML versus deep learning
 
     traditional: ŷ = f_θ( φ(x) ), φ designed by people   ·   deep: ŷ = f_L ∘ … ∘ f₁(x), every layer learned

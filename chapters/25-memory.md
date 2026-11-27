@@ -26,6 +26,14 @@ A PM asked, "What's the NAV trigger in our Goldman ISDA?", got a good answer, th
 >
 > **The bridge.** An LLM forgets everything between calls, so memory is a commonplace book we keep for it. Short-term memory is the open page, the recent conversation, condensed so "and Morgan Stanley?" becomes a full question. Long-term memory is the indexed book: what this PM cares about, which pod they run, how they like answers. Locke's lesson is that writing it down is the easy half. The index is the memory.
 
+![Sketch after The Arnolfini Portrait](../art/paintings/memory.svg)
+
+> **The painting (add-on): *The Arnolfini Portrait***, Jan van Eyck, 1434, National Gallery, London.
+>
+> A wealthy merchant and his wife stand in their bedroom in Bruges. On the back wall, a small convex mirror reflects the entire room from behind, including two figures in the doorway, one possibly the painter. Above it, in elaborate script, van Eyck wrote that he was here, and the year: a signature that works like a witness statement.
+>
+> **In the picture.** Memory for an assistant is that mirror: a compact reflection of everything that mattered in the conversation, kept on the wall, so a follow-up like "and Morgan Stanley?" can be read in context. The inscription is long-term memory: a dated, attributable record of a fact or preference, which can be superseded later but never silently rewritten.
+
 ### Kinds of memory
 
 - **Short-term (the thread):** recent turns of this conversation. Simplest is a full buffer, then a sliding window of the last k turns, then a **token-budgeted** window.

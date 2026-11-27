@@ -24,6 +24,14 @@ LightGBM beat logistic regression by 0.004 PR-AUC on one split. The CRO asked th
 >
 > **The bridge.** Quant research is a garden of forking paths. Try 32 lookback windows, 10 universes and 5 rebalancing rules, and something will show a Sharpe ratio of 2 by luck. So decide the test before you look, compare models on identical folds with a corrected test, correct for every path you walked, and deflate the Sharpe for the number of trials. The only honest backtest is one that remembers its siblings.
 
+![Sketch after An Experiment on a Bird in the Air Pump](../art/paintings/experiments.svg)
+
+> **The painting (add-on): *An Experiment on a Bird in the Air Pump***, Joseph Wright of Derby, 1768, National Gallery, London.
+>
+> By candlelight, a travelling lecturer pumps the air out of a glass bowl with a white cockatoo inside. His hand is on the valve: he can let the air back in or not. Around the table the audience reacts. Two men time it calmly, a girl hides her eyes, a young couple only have eyes for each other.
+>
+> **In the picture.** Wright painted the moment science becomes an experiment: a controlled intervention and an outcome you watch for. I've added the control bowl the lecturer forgot. Comparing two models, or a strategy against its backtest, needs the same discipline: the same folds for both, a test chosen in advance, a corrected p-value, and a deflated Sharpe if you've tried many birds.
+
 ### The design, in order
 
 - **Hypothesis, written first.** H₀: the mean difference in PR-AUC between B and A is 0. H₁: B is better. State the minimum gain worth shipping (practical significance).

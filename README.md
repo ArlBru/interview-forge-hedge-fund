@@ -19,6 +19,7 @@ Each chapter follows the same shape:
 | Part | What it gives you |
 |---|---|
 | 🏛️ **The muse** | A story from myth, philosophy, literature or art history, with an original chalk drawing ([`art/`](art)), so the idea has something to hang on to |
+| 🖼️ **The painting** (add-on) | A renowned public-domain painting whose scene carries the same idea, sketched in chalk with the model drawn on top: attention lines across *The Last Supper*, a `[MASK]` over Vermeer's hidden Cupid, the `interrupt()` in the gap of *The Creation of Adam* ([`art/paintings/`](art/paintings)) |
 | ∑ **The maths** | The equations that matter, explained in plain words |
 | 🐍 **The code** | Python that runs, with its real output ([`code/`](code)) |
 | ⚖️ **The trade-off card** | *Why this · Where it breaks · How you'd know it's getting worse*, the three things strong candidates always explain |
@@ -126,6 +127,7 @@ docs/index.html        the interactive course (GitHub Pages)
 chapters/              the course in Markdown, one file per chapter
 code/NN-chapter/       runnable Python for each chapter
 art/                   the 35 chalk-on-glass muse illustrations (SVG)
+art/paintings/         35 annotated sketches after famous paintings (SVG)
 questions/             question map: Markdown table + CSV
 build/                 sources to regenerate docs/index.html (python build/build.py)
 tests/                 pytest smoke tests for every script

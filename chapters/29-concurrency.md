@@ -24,6 +24,14 @@ The nightly ingestion job embedded 400,000 chunks with one API call at a time, a
 >
 > **The bridge.** That's asyncio. When the overnight pipeline fetches thousands of filings and calls an LLM for each, almost all the time is waiting on the network. One event loop is the master walking the row: start a request, move on, come back when the answer is ready. Threads help when a library blocks, processes when the work is truly CPU-bound, like parsing. Add a semaphore so you never challenge more boards than the provider's rate limit allows.
 
+![Sketch after Children's Games](../art/paintings/concurrency.svg)
+
+> **The painting (add-on): *Children's Games***, Pieter Bruegel the Elder, 1560, Kunsthistorisches Museum, Vienna.
+>
+> Bruegel filled a town square with around eighty children's games, all happening at once: hoops, stilts, leapfrog, blind man's buff, spinning tops, a mock wedding procession. Nothing waits for anything else. While one group argues about the rules, the next is already mid-game, and the square is never idle.
+>
+> **In the picture.** That's asyncio's square. Thousands of filings to fetch and summarise overnight, almost all of the time spent waiting on the network. One event loop lets every game run: start a request, move on, return when it's answered. A semaphore stops the square getting too crowded for the provider's rate limit, and truly heavy work, like parsing, goes to separate processes.
+
 ### The rule
 
 - **The GIL.** In standard CPython, only one thread executes Python bytecode at a time. Threads still overlap while they wait on I/O, because blocking calls release the GIL, but they don't speed up pure-Python CPU work. (Free-threaded builds from Python 3.13 are changing this, but the default build still has the GIL.)
@@ -80,9 +88,9 @@ if __name__ == "__main__":        # required for multiprocessing on macOS/Window
     I/O  sequential (40 calls)          8.01s
     I/O  threads (20 workers)           0.40s
     I/O  asyncio (one thread)           0.20s
-    CPU  sequential (8 parses)          1.25s
-    CPU  threads (GIL serialises)       1.24s
-    CPU  processes (process pool)       0.69s
+    CPU  sequential (8 parses)          1.26s
+    CPU  threads (GIL serialises)       1.38s
+    CPU  processes (process pool)       0.64s
 
 Run on a two-core machine, so the process pool's gain is capped near 2×. Threads give nothing on CPU work, exactly as the GIL predicts.
 

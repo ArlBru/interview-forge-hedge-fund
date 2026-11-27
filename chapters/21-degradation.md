@@ -30,6 +30,14 @@ In late February, the research library ingested 3,000 new 10-K filings in a week
 >
 > **The bridge.** When the research assistant's answers got worse in 10-K season, the model hadn't changed. Something upstream had: thousands of new filings arrived, and last year's versions crowded this year's out of the top results. Semmelweis's method still works. Measure by segment, compare against a stable golden set, line the change up against what arrived, and fix the cause upstream: fiscal-year metadata, deduplication, a recency rule.
 
+![Sketch after The Anatomy Lesson of Dr Nicolaes Tulp](../art/paintings/degradation.svg)
+
+> **The painting (add-on): *The Anatomy Lesson of Dr Nicolaes Tulp***, Rembrandt van Rijn, 1632, Mauritshuis, The Hague.
+>
+> Dr Tulp, Amsterdam's official anatomist, demonstrates on the body of an executed thief. He lifts the muscles of the forearm with forceps and flexes his own fingers to show what they do. Around him, members of the surgeons' guild lean in, some at the body, some at the anatomy book open at its feet. Knowledge here comes from opening things up.
+>
+> **In the picture.** When answers degrade, don't argue about the patient from outside. Open the system layer by layer, ingestion, retrieval, reranking and generation, and test each against a golden set to find the layer that changed. In 10-K season it was retrieval: last year's filings crowding the top results. The fix went in upstream, where the problem lived.
+
 ### Evaluate each stage separately
 
 | Stage      | Metric                                                                                                       | Needs                                                      |

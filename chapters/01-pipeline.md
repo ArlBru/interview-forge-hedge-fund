@@ -26,6 +26,14 @@ In week one, two quants ran "the same" notebook and got ROC-AUCs of 0.81 and 0.7
 >
 > **The bridge.** A price database that only contains today's listed companies is the returning bombers. The firms that went bust, were delisted or were taken over have quietly vanished, so every backtest looks braver and safer than reality. A point-in-time pipeline keeps the planes that didn't come home: the full historical universe, with fundamentals as they were first reported, not as they were later restated.
 
+![Sketch after The Moneylender and His Wife](../art/paintings/pipeline.svg)
+
+> **The painting (add-on): *The Moneylender and His Wife***, Quentin Matsys, 1514, Louvre, Paris.
+>
+> In Matsys's panel a moneylender weighs coins on a tiny balance, one by one. His wife turns the pages of a prayer book but her eyes have drifted to the gold. On the table a small convex mirror reflects a window and a figure outside, a second record of the room at that instant.
+>
+> **In the picture.** The balance is a pipeline that checks its inputs, every coin, every row. The mirror is the snapshot: a frozen view of the data at one moment, with a hash as its signature, so the next quant who asks "what did we train on?" gets the same answer. The wife's wandering eye is the warning: attention drifts to the shiny number unless the process is fixed in advance.
+
 ### The maths: make every random choice a function
 
 Reproducibility means each run is a pure function of its inputs: `result = f(data version, code version, config, seed, environment)`. Change one, and you know what changed. The split is the classic place this goes wrong, so make it deterministic by hashing a stable ID:

@@ -26,6 +26,14 @@ Our first gap-risk model was a single deep decision tree. Training accuracy was 
 >
 > **The bridge.** Our first gap-risk tree was a Clever Hans. It scored 99.6% because it had found cues that happened to line up with last year's gaps, tickers and dates, not the fragility behind them. Pfungst's method is still the test: take away the cue (a new period, unseen companies) and see whether the horse can still count. In finance this failure has its own name, backtest overfitting.
 
+![Sketch after The Ambassadors](../art/paintings/bias.svg)
+
+> **The painting (add-on): *The Ambassadors***, Hans Holbein the Younger, 1533, National Gallery, London.
+>
+> Two young French envoys stand in Holbein's portrait beside a shelf of globes, sundials and a lute with a broken string. Across the floor lies a strange grey smear. Walk to the right of the canvas and look back, and it snaps into a skull. From the front, it's noise; from one particular angle, it's the clearest thing in the picture.
+>
+> **In the picture.** That skull is a pattern that exists only from one viewpoint, which is exactly what an overfit model has found. Seen from the training period, the cue looks unmistakable; seen from the next quarter, it's a smear. Test from more than one angle (new periods, unseen companies) and the shapes that are really there survive while the anamorphic ones melt.
+
 ### The maths
 
 Imagine retraining your model on many different training sets drawn from the same world. At a point x, the expected squared error splits exactly into three parts:

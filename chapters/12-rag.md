@@ -30,6 +30,14 @@ A PM asked: "Can the counterparty terminate our swaps if our NAV falls 25% in a 
 >
 > **The bridge.** An LLM that answers from memory is a scholar who has read a lot and can't check. Retrieval-augmented generation sends it to the Pinakes first: look up the right pages of the ISDA schedule or the 10-K, put them in front of the model, and answer only from them, with citations. The catalogue entries, metadata like document, section, date and counterparty, matter as much as the scrolls.
 
+![Sketch after St Jerome in His Study](../art/paintings/rag.svg)
+
+> **The painting (add-on): *St Jerome in His Study***, Antonello da Messina, c. 1475, National Gallery, London.
+>
+> St Jerome, who translated the Bible into Latin, sits in a wooden study built inside a vast stone hall. Everything is in order: shelves of books, a few pots, his cardinal's hat, a lion padding along the corridor. He's reading. His scholarship is not memory alone, but memory with the books within reach.
+>
+> **In the picture.** Retrieval-augmented generation builds the LLM that study. Rather than answering from what it half remembers, it pulls the right volume first, the ISDA schedule or the 10-K, reads the passages, and answers from them with citations. If the shelf doesn't hold the answer, a good scholar says so.
+
 #### Offline: ingestion
 
 **Load**SharePoint, S3, email, plus ACLs

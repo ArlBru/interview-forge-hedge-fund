@@ -28,6 +28,14 @@ The team split into camps. One wanted a fine-tuned BERT to classify the tone of 
 >
 > **The bridge.** That is transfer learning. BERT spends its pre-training filling in masked words across billions of sentences, like reconstructing a damaged inscription, and arrives at the fund's task already fluent. A small labelled set of transcript sentences ("hawkish", "evasive", "confident") is the Rosetta Stone that maps general fluency onto our labels. Fine-tune the head, or a small LoRA adapter, and the model reads earnings calls.
 
+![Sketch after Girl Reading a Letter at an Open Window](../art/paintings/bert.svg)
+
+> **The painting (add-on): *Girl Reading a Letter at an Open Window***, Johannes Vermeer, c. 1657–59, Gemäldegalerie Alte Meister, Dresden.
+>
+> A young woman reads a letter by an open window. For about three centuries, the wall behind her was bare. Then conservators in Dresden found that someone, after Vermeer's death, had painted over a large picture of Cupid on that wall. When the restoration was finished in 2021, the god of love reappeared above her head, and the letter suddenly made sense.
+>
+> **In the picture.** BERT learns language by doing that restoration millions of times: words are masked, and the model must predict what was painted over from everything around it, on both sides. Pre-training that way gives it a sense of context, so fine-tuning on a few thousand labelled transcript sentences is enough to read the tone of an earnings call.
+
 ### How BERT works
 
 BERT (Devlin et al., 2018) is a Transformer **encoder only**: every token attends to every other token, left and right, in every layer. BERT-base has 12 layers, hidden size 768, 12 heads and about 110M parameters. BERT-large has 24 layers, 1,024 hidden and about 340M. Text is split into WordPiece tokens, with a `[CLS]` token in front and `[SEP]` between segments, and the input is capped at 512 tokens. It's pre-trained on two tasks:

@@ -28,6 +28,14 @@ Before the boosted trees won the bake-off, the fund's quant researchers showed u
 >
 > **The bridge.** Every PM meets Galton. The pod with the best year usually does worse the next, and the stock with the most extreme quarter usually calms down. Some of that is skill fading, much of it is just regression to the mean. A factor regression separates the two: how much of a return was the market, the sector and the style, and how much was left over. PCA on the fund's daily returns finds the first factor without being told: it's the market.
 
+![Sketch after The Geographer](../art/paintings/classical.svg)
+
+> **The painting (add-on): *The Geographer***, Johannes Vermeer, 1669, Städel Museum, Frankfurt.
+>
+> Vermeer's geographer has paused mid-measurement. Dividers in hand, papers spread across the table, he looks up towards the light from the window, as if an idea has just arrived. Behind him are a globe and a sea chart: the world turned into lines and numbers someone could reason about.
+>
+> **In the picture.** I've put the fund's data on his chart and the line that fits it. Classical methods are the geographer's dividers: a factor regression explains returns with a few measured exposures, quantile regression marks the value-at-risk line, PCA finds the main axis the points spread along. Cheap, transparent, and still the first thing to try.
+
 ### Regression techniques
 
     OLS: β̂ = (XᵀX)⁻¹Xᵀy   Ridge: β̂ = (XᵀX + λI)⁻¹Xᵀy   Lasso: min ‖y − Xβ‖² + λ‖β‖₁

@@ -26,6 +26,14 @@ The pre-trade risk check calls our models on every order the pods send. In the f
 >
 > **The bridge.** At the US open, the pre-trade risk check gets 2,000 calls a second and has 100 ms. The model is the telegraph: usually fast. The time goes in the gaps, fetching features, a network hop, a queue. So profile the whole journey first, then fix the slowest hop: cache features, batch carefully, quantise or distil the model, and keep enough spare capacity that the queue doesn't explode at 9:30.
 
+![Sketch after La Gare Saint-Lazare](../art/paintings/production.svg)
+
+> **The painting (add-on): *La Gare Saint-Lazare***, Claude Monet, 1877, Musée d'Orsay, Paris.
+>
+> Monet rented a room near the Gare Saint-Lazare and painted the station a dozen times in 1877: locomotives breathing steam under the great iron-and-glass roof, passengers blurred on the platforms, light broken into blue and violet. It was a painting of modernity, which meant a painting of throughput: trains arriving and leaving on a timetable.
+>
+> **In the picture.** At the US open the pre-trade risk check is that station at rush hour: 2,000 requests a second, a 100 ms budget. Every train (request) waits at some platform: a feature store, a network hop, the model. Profile the whole station before buying faster engines, keep spare platforms so the queue never explodes, and batch only where the timetable allows.
+
 ### Four goals that pull against each other
 
 - **Latency** is time per request. Report p50, p95 and p99, because users feel the tail.
@@ -86,10 +94,10 @@ print(f"concurrency needed: {lam * w:.0f} requests in flight")
 📄 [`code/26-production/c10_production.py`](../code/26-production/c10_production.py). Output when run:
 
     memory 1.05 MB -> 0.26 MB, max output error 0.0404
-    batch   1:  0.014 ms/batch      71,829 items/s
-    batch   8:  0.089 ms/batch      89,661 items/s
-    batch  64:  0.283 ms/batch     226,389 items/s
-    batch 256:  1.003 ms/batch     255,205 items/s
+    batch   1:  0.012 ms/batch      80,307 items/s
+    batch   8:  0.085 ms/batch      94,114 items/s
+    batch  64:  0.286 ms/batch     223,885 items/s
+    batch 256:  0.983 ms/batch     260,300 items/s
     concurrency needed: 50 requests in flight
 
 ### Cutting LLM cost by 70% without losing quality

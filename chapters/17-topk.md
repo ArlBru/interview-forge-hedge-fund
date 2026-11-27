@@ -26,6 +26,14 @@ Someone set k = 3 "to save tokens". Answers that needed the definition *and* the
 >
 > **The bridge.** Choosing k is Ockham's question: how many chunks does this answer need? Too few and the termination clause arrives without its cure period. Too many and you pay for tokens, wait for latency, and hand the model last year's 10-K to quote. So measure: plot recall@k on golden questions, find where it flattens, add a reranker, and let the razor cut the rest.
 
+![Sketch after The Judgement of Paris](../art/paintings/topk.svg)
+
+> **The painting (add-on): *The Judgement of Paris***, Peter Paul Rubens, c. 1632–35, National Gallery, London.
+>
+> Paris, a shepherd prince, is handed a golden apple and told to award it to the fairest of three goddesses: Juno, Minerva and Venus. Rubens painted the moment of choosing more than once, the goddesses posed before him, Mercury hovering, Paris weighing the apple. Each goddess offers a bribe. He gives it to Venus, and the Trojan War follows.
+>
+> **In the picture.** Every retrieval system is Paris with a quota. The first pass brings many candidates; a reranker (Paris, judging closely) orders them; then you keep the top k. Keep one and you may miss the clause that changes the answer; keep twenty and the model is distracted by bribes. Measure recall at each k on golden questions and choose where it stops improving.
+
 ### The maths
 
     recall@k = (1/|Q|) Σ_q 1[rank of gold chunk ≤ k]   ·   precision@k = relevant in top k / k

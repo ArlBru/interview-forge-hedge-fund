@@ -30,6 +30,14 @@ The final piece: an assistant that takes a research idea, reads the filings (RAG
 >
 > **The bridge.** An agent is a Golem with tools: tireless, literal and powerful. The fund's trade-proposal agent reads filings, scores risk and drafts orders, and for anything over \$5 million notional it must stop and wait for the PM and the risk desk. That stop is the rabbi's hand on the word: an interrupt in the graph, a durable checkpoint so the pause survives restarts, and side effects only after approval.
 
+![Sketch after The Creation of Adam](../art/paintings/agents.svg)
+
+> **The painting (add-on): *The Creation of Adam***, Michelangelo, c. 1508–12, Sistine Chapel, Vatican.
+>
+> On the Sistine Chapel ceiling, God, borne by angels, stretches towards Adam, who reclines on the earth with his hand lifted, almost limp. Their fingers do not touch. The most famous gap in art is a few centimetres wide, and the whole picture is about what will pass across it.
+>
+> **In the picture.** Our trade-proposal agent is built around that gap. It reads, scores and drafts on its own, but for any order over \$5 million notional, nothing crosses until the PM and the risk desk reach out and approve. In LangGraph the gap is an `interrupt`, held at a durable checkpoint so it survives restarts, with side effects only after the touch.
+
 ### Agentic architecture
 
 An agent is an LLM in a control loop: it reasons about state, chooses a tool, observes the result and repeats until done. Around that core sits the engineering that makes it shippable:

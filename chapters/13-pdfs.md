@@ -24,6 +24,14 @@ The prime broker's monthly statement was a 40-page PDF. The positions table ran 
 >
 > **The bridge.** The fund's documents are Linear B with better printing: prime-broker statements, trade confirms, broker research tables. The meaning lives in the grid, not the words. Pull the text out naively and you get Evans's problem: signs without structure. Parse the layout first, stitch tables that run across pages, keep each value with its column header, and you can read the ledger again.
 
+![Sketch after Portrait of the Merchant Georg Gisze](../art/paintings/pdfs.svg)
+
+> **The painting (add-on): *Portrait of the Merchant Georg Gisze***, Hans Holbein the Younger, 1532, Gemäldegalerie, Berlin.
+>
+> Georg Gisze was a German merchant at the Steelyard, the Hanseatic trading house in London. Holbein painted him surrounded by the tools of his trade: letters tucked into wooden slats on the wall, a set of scales, seals, a ledger, writing implements, a glass vase of carnations. His business is literally pinned up around him in documents.
+>
+> **In the picture.** The fund's business arrives the same way, as documents: confirms, statements, schedules, filings. A good parser does what Gisze's wall does: keeps each document in its own slot and knows what kind it is. I've labelled the letters as typed blocks (text, table, figure), each with its page number, because retrieval can't recover what parsing lost.
+
 ### A PDF is not a document, it's a drawing
 
 A PDF stores glyphs at coordinates, not paragraphs and tables. Reconstructing structure is the job, and garbage in at parse time is garbage out of retrieval, however good your embedder.

@@ -26,6 +26,14 @@ A colleague trained a neural gap-risk model with MSE because "a loss is a loss".
 >
 > **The bridge.** Cross-entropy charges exactly for that. Its penalty, minus log of the probability you gave the truth, is small when you were unsure and wrong, and grows without limit as you become certain and wrong. A gap-risk model that put 1% on a name that then gapped 20% has made the grandmother's bet. Cross-entropy's gradient makes that the biggest lesson in the batch, and MSE's barely notices it.
 
+![Sketch after Landscape with the Fall of Icarus](../art/paintings/loss.svg)
+
+> **The painting (add-on): *Landscape with the Fall of Icarus***, attributed to Pieter Bruegel the Elder, c. 1560, Royal Museums of Fine Arts, Brussels.
+>
+> The painting is called the Fall of Icarus, yet Icarus is almost missing. A ploughman turns his furrow, a shepherd gazes at the sky, a ship sails on. Only in the corner, in the sea, two small legs kick as the boy who flew too close to the sun disappears. The catastrophe barely disturbs the picture.
+>
+> **In the picture.** Mean squared error treats Icarus the way the ploughman does: once the model is confidently wrong, its gradient is tiny and training moves on. I've drawn cross-entropy's curve over the sea. Its penalty climbs without limit as the probability given to the truth falls, so the most confident miss makes the biggest splash in the gradient, which is exactly where the gap-risk model needs to learn.
+
 ### The maths
 
     MSE = (1/n) Σ (yᵢ − pᵢ)²   ·   CE = −(1/n) Σ [yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ)]

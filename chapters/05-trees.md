@@ -26,6 +26,14 @@ Gap-risk data is tabular: short interest, implied volatility, analyst dispersion
 >
 > **The bridge.** A random forest is Condorcet's jury: many trees, each made a bit different by bootstrapped rows and random features, so their errors don't line up, then a vote. The key word is independent. A jury of PMs all reading the same broker note is one juror. Gradient boosting is the crow: each small tree is a pebble dropped exactly where the remaining error is, until the gap-risk model reaches the water.
 
+![Sketch after A Sunday on La Grande Jatte](../art/paintings/trees.svg)
+
+> **The painting (add-on): *A Sunday on La Grande Jatte***, Georges Seurat, 1884–86, Art Institute of Chicago.
+>
+> Seurat spent two years on one Sunday afternoon by the Seine. Up close the canvas is thousands of tiny dots of pure colour placed side by side. None of them is a parasol, a monkey on a lead or a woman's profile. Step back and your eye adds them up into the whole scene.
+>
+> **In the picture.** Gradient boosting paints like Seurat. Each tree is a dot, a weak little model on its own; added together, each one placed where the picture is still wrong, they make a sharp prediction. A random forest is the same idea with dots painted independently and averaged. Either way, the gap-risk model is made of hundreds of small, simple parts.
+
 ### The maths
 
 **Random forest (Breiman, 2001)** is bagging. It grows many deep trees on bootstrap samples, each split considering a random subset of features, then averages them. The averaging is pure variance reduction. For B trees with variance σ² and pairwise correlation ρ:
@@ -90,9 +98,9 @@ print(f"leaf weight w* = {-G / (H + 1.0):.3f}  (added to the log-odds of these r
 
 📄 [`code/05-trees/c04_trees.py`](../code/05-trees/c04_trees.py). Output when run:
 
-    RandomForest: PR-AUC 0.773   fit 105.1s
-         XGBoost: PR-AUC 0.805   fit   2.8s
-        LightGBM: PR-AUC 0.813   fit   3.6s
+    RandomForest: PR-AUC 0.773   fit 103.4s
+         XGBoost: PR-AUC 0.805   fit   2.6s
+        LightGBM: PR-AUC 0.813   fit   3.5s
     leaf weight w* = 0.559  (added to the log-odds of these rows)
 
 100,000 synthetic rows with 3% positives, on a two-core machine. Your numbers will differ. The pattern is the point: boosting beat bagging on PR-AUC, and was far faster here.

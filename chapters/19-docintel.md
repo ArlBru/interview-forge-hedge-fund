@@ -28,6 +28,14 @@ Compliance gave us the acceptance test: "Every number the system gives me, I wan
 >
 > **The bridge.** Document intelligence for the fund should be kept like Pacioli's books. Every field extracted from an ISDA or a term sheet, the threshold, the counterparty, the termination event, carries its matching entry: the exact quote and page it came from. Validation checks that the quote really is on that page, that the numbers are in range, and that totals tie. When something doesn't balance, it goes to a human, not to the risk report.
 
+![Sketch after The Syndics of the Drapers' Guild](../art/paintings/docintel.svg)
+
+> **The painting (add-on): *The Syndics of the Drapers' Guild***, Rembrandt van Rijn, 1662, Rijksmuseum, Amsterdam.
+>
+> The five men are the syndics of the Amsterdam drapers' guild, the inspectors who judged the quality of cloth that dyers produced. Rembrandt shows them at a table draped in a red Turkish rug, with their sample book open in front of them, as though we've just walked in. One is half-rising from his chair. They look at us as if we're the next item to be checked.
+>
+> **In the picture.** Document intelligence needs syndics. Every field extracted from an ISDA or term sheet is checked against the sample: the exact quote, on the cited page. I've written the fields on their book with their evidence. Anything that doesn't match the cloth goes back for inspection by a human, not onwards to the risk report.
+
 #### Ingestion (event-driven, idempotent)
 
 **Upload or sync**Hash, dedupe, version, ACL

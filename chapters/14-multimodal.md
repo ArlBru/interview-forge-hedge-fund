@@ -24,6 +24,14 @@ Research arrives as pictures: a broker chart of margins, a slide from an investo
 >
 > **The bridge.** Research arrives as pictures as often as words: a broker's margin chart, an investor-day slide, satellite images of car parks and oil tanks. A multimodal model reads them in the same space as the text, so an analyst can ask whether the chart and the CFO's story agree. Like Snow, check it against the numbers: a vision model reading a chart is a witness, not a ledger, so extracted values are flagged as derived.
 
+![Sketch after Las Meninas](../art/paintings/multimodal.svg)
+
+> **The painting (add-on): *Las Meninas***, Diego Velázquez, 1656, Museo del Prado, Madrid.
+>
+> Velázquez painted the little Infanta Margarita with her maids of honour, a dwarf and a dog, and himself at a vast canvas, looking out at us. In the mirror on the back wall are the king and queen. So who is he painting, and where are they standing? The answer is not in any single part of the picture. It's in reading the scene, the mirror and the gazes together.
+>
+> **In the picture.** A multimodal model is asked to read the room like that: the chart and the caption, the satellite image and the CFO's claim, in one space, so the relationship between them becomes visible. The mirror is the reminder that images carry information text never mentions, and that a model reading them is interpreting, so check its numbers.
+
 ### How vision meets language
 
 - **Contrastive dual encoders (CLIP, SigLIP):** an image encoder and a text encoder trained so matching pairs land close together. That enables zero-shot classification ("a chart of falling margins") and image–text search.

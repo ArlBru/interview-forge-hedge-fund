@@ -30,6 +30,14 @@ Our first chunker cut every 1,000 characters. One chunk ended with "The counterp
 >
 > **The bridge.** Good chunks are Euclid's propositions. Cut on structure (sections, clauses, paragraphs) so each chunk is a complete thought, never mid-condition. Carry the section breadcrumb and the cross-references along, like Euclid's citations. A chunk ending "the counterparty may terminate" with its "only if not cured within 3 business days" in the next one is a proof with its last line torn off.
 
+![Sketch after The Scrovegni Chapel frescoes](../art/paintings/chunking.svg)
+
+> **The painting (add-on): *The Scrovegni Chapel frescoes***, Giotto, c. 1305, Scrovegni Chapel, Padua.
+>
+> Giotto covered the walls of a small chapel in Padua with the life of the Virgin and of Christ in rows of framed scenes, read in order around the room. Each panel works on its own: one moment, clearly staged, legible from the floor. Yet each also continues the last, with the same faces and blue sky running through, so the whole wall tells one story.
+>
+> **In the picture.** That's the target for chunking. Each chunk is one complete scene, a clause with its conditions, a table with its header, small enough to retrieve precisely. The thread between them (overlap, the section title, links to neighbours) keeps the story intact when only one frame is shown to the model.
+
 ### The strategy, and why
 
 - **Structure first.** Split on headings, then paragraphs, then sentences, never mid-sentence. Documents already tell you where ideas end.

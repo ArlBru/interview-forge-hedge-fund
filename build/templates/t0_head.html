@@ -207,6 +207,20 @@ details.fu dd{margin:4px 0 0;color:var(--muted);font-size:15.5px}
 .sysmap .steps div small{display:block;max-width:22ch}
 .sysmap .steps a{text-decoration:none}
 .sysmap .steps{gap:8px}.sysmap .steps div::after{display:none}
+/* painting add-on */
+.painting{margin:12px 0 8px;background:radial-gradient(120% 90% at 10% 0%,#2a2210 0%,#0b0906 62%);border:1px solid rgba(255,211,107,.22);border-radius:18px;padding:clamp(16px,2.4vw,24px);display:grid;grid-template-columns:minmax(0,1fr);gap:16px 26px;color:#e4ddcf;align-items:center}
+.painting .art{filter:drop-shadow(0 0 2.5px rgba(255,211,107,.4))}
+.painting .k{font:600 13.5px Sora,sans-serif;color:#ffd36b;margin:0 0 4px}
+.painting h4{font:600 21px/1.2 Sora,sans-serif;color:#fff;margin:0 0 2px}
+.painting .cred{font-size:13.5px;color:#c9b98f;margin:0 0 10px}
+.painting p{font-size:15.5px;margin:0 0 .75em;line-height:1.6}
+.painting p:last-child{margin:0}
+.painting .bridge{border-top:1px solid rgba(255,255,255,.14);padding-top:10px;color:#f6f1e6}
+.painting .bridge span{font:600 14px Sora,sans-serif;color:#7fe7f0;margin-right:6px}
+.painting code{color:#ffd36b}
+@media(min-width:900px){.painting{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.gallery.paintings a{background:#0b0906;border-color:rgba(255,211,107,.18)}
+.gallery.paintings small{color:#ffd36b}
 footer{background:var(--glass);color:#9aa6b2;padding:36px 0;font-size:14px}
 footer b{color:#fff}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--muted)}.stack td:empty{display:none}

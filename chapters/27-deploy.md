@@ -30,6 +30,14 @@ We shipped the gap-risk model as a FastAPI service in a Docker image. Six weeks 
 >
 > **The bridge.** Monitoring is FitzRoy's network: readings from many stations, on the system, the data, the model and the business, telegraphed to one place so you see the storm before it lands. When the gap-risk model's accuracy fell from 0.89 to 0.65, the warning cone was a drift alert on one feature, from one exchange, after a vendor switched implied volatility to basis points. A canary release is the same idea: let 5% of traffic sail first.
 
+![Sketch after The Fog Warning](../art/paintings/deploy.svg)
+
+> **The painting (add-on): *The Fog Warning***, Winslow Homer, 1885, Museum of Fine Arts, Boston.
+>
+> A fisherman rows his dory home on a grey swell, two large halibut in the stern. He's looking over his shoulder, not at his catch but at the horizon, where a bank of fog is rising and his schooner is a long way off. Homer, who spent summers among fishermen in Maine, painted the moment of noticing: the danger is visible now, and still far enough away to act.
+>
+> **In the picture.** Monitoring is the look over the shoulder. Drift statistics, flag rates by exchange, latency and calibration are the fog bank on the horizon, visible before accuracy falls. When the vendor started sending implied volatility in basis points, the drift alert rose on one exchange before the weekly accuracy check did. Row for home while you still can: roll back, fix the pipeline, add the test.
+
 ### Deploying: the service
 
 - **FastAPI** gives typed request and response schemas (Pydantic, so bad input becomes a 422, not a crash), automatic OpenAPI docs, and async support. Load the model *once* at startup in the lifespan hook, never per request.

@@ -28,11 +28,13 @@ You've just built one. Every chapter was a section of this answer. Swap in your 
 >
 > **The bridge.** Your project story is the tip of the iceberg: two minutes on the fund's problem, what you built, the trade-offs, the result. Everything else in this course is the seven-eighths underneath, ready for the probe: why a time split with an embargo, why precision at 200, why the interrupt before the order, how you knew it was getting worse. Say little. Know a lot.
 
-![Hemingway's iceberg](../art/walkthrough.svg)
+![Sketch after The Night Watch](../art/paintings/walkthrough.svg)
 
-> **The muse: Hemingway's iceberg.** Ernest Hemingway called it the theory of omission: "The dignity of movement of an ice-berg is due to only one-eighth of it being above water." A writer who truly knows his subject can leave most of it out, and the reader will feel the weight of what's there. Leave something out because you don't know it, and the hole shows.
+> **The painting (add-on): *The Night Watch***, Rembrandt van Rijn, 1642, Rijksmuseum, Amsterdam.
 >
-> **The bridge.** Your project story is the tip of the iceberg: two minutes on the fund's problem, what you built, the trade-offs, the result. Everything else in this course is the seven-eighths underneath, ready for the probe: why a time split with an embargo, why precision at 200, why the interrupt before the order, how you knew it was getting worse. Say little. Know a lot.
+> Rembrandt was commissioned to paint a militia company, a group portrait, and refused to line them up. Instead, Captain Frans Banninck Cocq, in black with a red sash, steps forward and gives an order to his lieutenant in gold, and the whole company comes to life around them: muskets loaded, a drum beaten, a flag raised. It's a portrait that tells a story with a clear lead.
+>
+> **In the picture.** Your project walkthrough should be painted the same way. Not a lineup of tools, but a moment of action: the fund's problem, the decision you made, the trade-off you accepted, what broke and how you knew, the measured result. The team is all there, but the interviewer should see clearly which figure is you, and what you said when it mattered.
 
 | Section            | What to say (the Optional Stopping version)                                                                                                                                                                                                                   | Chapters      |
 |--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|

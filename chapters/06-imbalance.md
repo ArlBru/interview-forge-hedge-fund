@@ -32,6 +32,14 @@ The first dashboard proudly said 98.5% accuracy. The model predicted "no gap" fo
 >
 > **The bridge.** Gap risk lives here. Count earnings events and almost all are white swans: the stock moves a little and life goes on. A model that always says "white" is 98.5% accurate and useless, because the whole point of a risk desk is the one bird in seventy that isn't. So accuracy goes in the bin, and we measure what the desk lives by: of the 200 positions we flag, how many really gapped, and how many of the gaps we caught.
 
+![Sketch after The Census at Bethlehem](../art/paintings/imbalance.svg)
+
+> **The painting (add-on): *The Census at Bethlehem***, Pieter Bruegel the Elder, 1566, Royal Museums of Fine Arts, Brussels.
+>
+> Bruegel moved the Nativity census to a Flemish village in winter. Tax collectors take payments at an inn, children skate, a pig is slaughtered, people trudge through the snow. Somewhere in the crowd, easy to miss, a woman on a donkey is led by a man with a carpenter's saw: Mary and Joseph, the reason the painting exists, as small as everyone else.
+>
+> **In the picture.** That's what a rare-event dataset looks like. Ninety-nine figures are ordinary days and one is the story. A model that says "nobody important here" is 98.5% accurate and has missed the point. So we judge the gap-risk model by whether it can circle the right figure: precision and recall, and precision among the 200 positions the risk desk can actually act on.
+
 ### The maths
 
     Precision = TP / (TP + FP)   Recall = TP / (TP + FN)

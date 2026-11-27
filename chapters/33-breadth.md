@@ -16,6 +16,20 @@
 >
 > **Hands on to:** The finale turns the whole system into your project story.
 
+![Hokusai's Thirty-six Views of Mount Fuji](../art/breadth.svg)
+
+> **The muse: Hokusai's Thirty-six Views of Mount Fuji.** Around 1830, Katsushika Hokusai, already in his seventies, published a series of prints called *Thirty-six Views of Mount Fuji*. The mountain is in every one, but it's never the same: huge and red in the dawn light, a tiny peak beneath the claw of the Great Wave, glimpsed through a barrel a cooper is building. The series was popular enough that he added ten more.
+>
+> **The bridge.** The breadth deck is thirty-six views of the same few mountains. Bias and variance, leakage, calibration, attention, retrieval: each card turns one of them a little so you meet it from a new angle, the way an interviewer will. If you recognise the mountain from any side, you won't be surprised by the question.
+
+![Sketch after Netherlandish Proverbs](../art/paintings/breadth.svg)
+
+> **The painting (add-on): *Netherlandish Proverbs***, Pieter Bruegel the Elder, 1559, Gemäldegalerie, Berlin.
+>
+> Bruegel packed roughly a hundred Flemish proverbs into one village. A man bangs his head against a brick wall, another fills in the well after the calf has drowned, someone casts roses before swine, a wife hangs a blue cloak on her husband. Each scene is tiny and complete; together they make a whole world of folk wisdom.
+>
+> **In the picture.** The breadth deck is that village: dozens of small, complete ideas (calibration, leakage, attention, retrieval, drift), each answerable in a paragraph. Learn them as scenes you can point to, and when the interviewer fires a quick question, you'll know exactly which corner of the picture it comes from.
+
 Each card is answered in the house style: definition, then how and why, then the trade-off. Open a card to check yourself. Search or filter to drill one area, or press "Quiz mode" to close them all and test yourself cold.
 
 Classic MLML versus traditional programming?

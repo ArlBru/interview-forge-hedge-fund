@@ -24,6 +24,14 @@ The AIMLInterviews guide lists 41 ML-coding problems. Between this chapter and e
 >
 > **The bridge.** The coding gym works the same way. Read the clean implementation once: logistic regression by gradient descent, a KV cache, a bounded tool loop. Close it. A few days later write it from scratch, say the maths first, test an edge case out loud, state time and space, then compare. The gaps you find are the questions you'd have fumbled in the room.
 
+![Sketch after The Dance Class](../art/paintings/gym.svg)
+
+> **The painting (add-on): *The Dance Class***, Edgar Degas, 1874, Metropolitan Museum of Art, New York.
+>
+> Degas painted ballet not as performance but as work. In a rehearsal room, a dozen dancers stretch, wait, adjust their sashes and watch, while the old ballet master Jules Perrot, leaning on his stick, takes one of them through a step. The grace we see on stage is built here, out of repetition and correction.
+>
+> **In the picture.** The coding gym is the rehearsal room. Write logistic regression, a KV cache, a bounded agent loop from scratch, test it, have it corrected, and do it again until the step is in your body. The interview is the performance; what it shows is how many rehearsals came before.
+
 ### Classic ML, from scratch
 
     GD: w ← w − η∇L   ·   Gini = 1 − Σ pₖ²   ·   hinge = max(0, 1 − y·f(x))   ·   NB: argmax_c log P(c) + Σ log P(wᵢ | c)
