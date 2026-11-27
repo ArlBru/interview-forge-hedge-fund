@@ -1,0 +1,372 @@
+[← Chapter 23](23-posttraining.md) · [Contents](../README.md#chapters) · [Chapter 25 →](25-memory.md)
+
+# Chapter 24 · An agent that knows when to stop and ask
+
+*Asked in: PwC · Stage 2 · Q1 · PwC · Stage 1 · Q4 · Accenture GenAI · R2 · Q13 · Accenture AI/ML · R1 · Q1 · Apple · R3 · Q1 · Tutorial · build an agent from scratch*
+
+> Explain an agentic AI architecture, why you used LangGraph or LangChain, and what alternatives you considered.
+
+> How would you add Human-in-the-Loop to LangGraph, including pausing and resuming agent execution?
+
+> Explain LangChain and its architecture. How would you build an AI agent using LangGraph?
+
+> Design a distributed multi-agent system processing 100K+ concurrent workflows, with idempotency, state consistency, fault recovery and exactly-once business effects despite retries and partial failures.
+
+> **📁 The case file · Chapter 24** · fund stage: **Decide & trade**
+>
+> **The fund's problem:** Above \$5 million notional, no order may be sent until the PM and the risk desk approve, and that may take minutes or days.
+>
+> **What this chapter does for Optional Stopping:** Builds the trade-proposal agent as a LangGraph graph: typed state, tools for research, risk scores and positions, compliance pre-trade checks in code, and a durable interrupt for human approval, plus the same agent from scratch with no framework.
+>
+> **In → out:** A research idea → a reviewed, approved, auditable trade proposal
+>
+> **Hands on to:** Chapter 25 gives the agent memory across a conversation and across weeks.
+
+The final piece: an assistant that takes a research idea, reads the filings (RAG), scores the gap risk (Part I), searches similar past episodes, drafts a trade proposal, and, for any order over \$5 million notional, *waits* for the PM and the risk desk to approve before anything is sent. Compliance's pre-trade checks run in code before that. The waiting is the hard part. A human might answer in four minutes or four days, and the server may restart in between.
+
+![The Golem of Prague](../art/agents.svg)
+
+> **The muse: The Golem of Prague.** In the legend of the Golem of Prague, Rabbi Judah Loew forms a man from river clay to protect the city and brings it to life by placing a holy word on it. The Golem works tirelessly and does exactly what it is told. Each Friday the rabbi removes the word so the Golem rests on the Sabbath. One week he forgets, and the Golem rampages until he can reach it and take the word away.
+>
+> **The bridge.** An agent is a Golem with tools: tireless, literal and powerful. The fund's trade-proposal agent reads filings, scores risk and drafts orders, and for anything over \$5 million notional it must stop and wait for the PM and the risk desk. That stop is the rabbi's hand on the word: an interrupt in the graph, a durable checkpoint so the pause survives restarts, and side effects only after approval.
+
+### Agentic architecture
+
+An agent is an LLM in a control loop: it reasons about state, chooses a tool, observes the result and repeats until done. Around that core sits the engineering that makes it shippable:
+
+- **State:** a typed object passed between steps (idea, retrieved filings, risk scores, draft trade, decision).
+- **Tools:** retrieval, the gap-risk model API, the position database, the order management system, each with a schema and permissions.
+- **Control flow:** a single ReAct loop, a router, plan-and-execute, or a supervisor with specialist sub-agents. Prefer the *least* autonomy that does the job. A fixed workflow with one LLM decision point beats a free-roaming agent for auditability.
+- **Memory and persistence:** checkpointed state per thread, so runs survive restarts and can be resumed, replayed or audited.
+- **Guardrails and humans:** approval gates before side effects (Chapter 20), step limits, timeouts, and tracing (LangSmith, OpenTelemetry).
+
+#### The trade-proposal graph
+
+**assess**RAG + model score
+
+**human_review**interrupt() if risk \> 0.7
+
+**act**Pay or refer
+
+**END**
+
+### Why LangGraph, and what else I considered
+
+| Option                          | Strength                                                                                                            | Why or why not here                                                                                        |
+|---------------------------------|---------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| LangGraph                       | Explicit graph of nodes and edges with cycles, typed state, built-in checkpointing, interrupt and resume, streaming | **Chosen.** Human approval and durable pause/resume were requirements, and an explicit graph is auditable. |
+| LangChain (chains, LCEL)        | Integrations and quick linear pipelines                                                                             | Good for the RAG chain inside a node. Weak for long-running, branching, resumable flows.                   |
+| Plain Python + function calling | No framework lock-in, simplest to debug                                                                             | A strong option. You'd hand-build checkpointing and resume, which is exactly what LangGraph gives you.     |
+| LlamaIndex                      | Retrieval-centric: indexing, query engines                                                                          | Great for the RAG layer, less so for orchestration with humans.                                            |
+| CrewAI / AutoGen                | Multi-agent role-play and conversations                                                                             | More autonomy than this regulated process needs; harder to audit.                                          |
+| Temporal / Step Functions       | Industrial durable workflows                                                                                        | Excellent durability, but LLM-native features are DIY. Worth it at very high volume.                       |
+
+### Human-in-the-loop in LangGraph: how pause and resume actually work
+
+- **Compile with a checkpointer.** The graph saves state after every step (in memory for tests, Postgres or Redis in production).
+- **Call `interrupt(payload)` inside a node.** Execution stops, the state is persisted, and the payload is returned to the caller under `__interrupt__` for your review UI.
+- **Identify the run by `thread_id`** (one per trade idea). Any process can later inspect it with `get_state`.
+- **Resume with `Command(resume=value)`** on the same thread. The interrupted node *re-runs from its start*, and `interrupt()` now returns the human's value. So code before the interrupt must be idempotent: no side effects above it.
+- Alternatives: static breakpoints (`interrupt_before=["act"]`) for approve-before-node, and editing state before resuming for "fix the draft and continue".
+
+### The code
+
+```python
+# LangGraph: an agent that pauses for a human, survives the wait, then resumes
+from typing import TypedDict
+from langgraph.checkpoint.memory import InMemorySaver   # Postgres/Redis saver in production
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+class State(TypedDict):
+    idea_id: str
+    notional: float
+    risk: float
+    decision: str
+
+def assess(state: State):
+    risk = 0.9 if state["notional"] > 5_000_000 else 0.2          # the model / LLM call goes here
+    return {"risk": risk}
+
+def route(state: State):
+    return "human_review" if state["risk"] > 0.7 else "act"
+
+def human_review(state: State):
+    # Execution stops HERE. State is checkpointed; the payload goes to your review UI.
+    verdict = interrupt({"idea_id": state["idea_id"], "risk": state["risk"],
+                         "question": "Approve and send this order?"})
+    return {"decision": "send" if verdict["approve"] else "drop"}
+
+def act(state: State):
+    return {"decision": state.get("decision") or "send"}       # side effects AFTER approval
+
+g = StateGraph(State)
+g.add_node("assess", assess); g.add_node("human_review", human_review); g.add_node("act", act)
+g.add_edge(START, "assess")
+g.add_conditional_edges("assess", route, ["human_review", "act"])
+g.add_edge("human_review", "act"); g.add_edge("act", END)
+app = g.compile(checkpointer=InMemorySaver())
+
+cfg = {"configurable": {"thread_id": "IDEA-00042"}}            # one thread per case
+paused = app.invoke({"idea_id": "IDEA-00042", "notional": 8_200_000}, cfg)
+print("paused for:", paused["__interrupt__"][0].value)
+print("next node:", app.get_state(cfg).next)
+
+# ... hours later, from another process, after the PM and the risk desk click "Approve" ...
+done = app.invoke(Command(resume={"approve": True}), cfg)
+print("decision:", done["decision"])
+print("small order:", app.invoke({"idea_id": "IDEA-7", "notional": 90_000},
+                                      {"configurable": {"thread_id": "IDEA-7"}})["decision"])
+```
+
+📄 [`code/24-agents/c19_langgraph_hitl.py`](../code/24-agents/c19_langgraph_hitl.py). Output when run:
+
+    paused for: {'idea_id': 'IDEA-00042', 'risk': 0.9, 'question': 'Approve and send this order?'}
+    next node: ('human_review',)
+    decision: send
+    small order: send
+
+### LangChain's architecture
+
+- **langchain-core:** the *Runnable* interface (invoke, batch, stream, async) and LCEL, the `|` operator that composes runnables; prompts, messages, output parsers.
+- **Integrations:** chat models, embedding models, vector stores, retrievers, document loaders, text splitters, tools, each behind a standard interface, so providers are swappable.
+- **Orchestration:** LangGraph for stateful, cyclic, durable agent graphs (this chapter).
+- **Observability and evaluation:** callbacks and tracing, with LangSmith as the hosted option.
+
+```python
+# LangChain's core idea: everything is a Runnable, composed with | (LCEL)
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough
+
+docs = {"terminate": "Section 5(b)(vi): termination if NAV falls 25% in a month, unless cured in 3 business days.",
+        "margin": "Paragraph 13: initial margin 15% of notional."}
+retriever = RunnableLambda(lambda q: [v for k, v in docs.items() if k in q.lower()])  # swap: vector store retriever
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Answer only from the context and cite the section. Context:\n{context}"),
+    ("human", "{question}")])
+llm = FakeListChatModel(responses=["On a 25% monthly NAV fall not cured in 3 business days [Section 5(b)(vi)]."])  # swap: ChatOpenAI, ChatAnthropic...
+
+chain = (RunnableParallel(context=retriever | RunnableLambda("\n".join), question=RunnablePassthrough())
+         | prompt | llm | StrOutputParser())
+
+print(chain.invoke("When can the counterparty terminate?"))
+print(type(chain).__name__, "->", [type(s).__name__ for s in chain.steps])
+# The same chain also supports .batch([...]), .stream(...), and async .ainvoke(...) for free.
+```
+
+📄 [`code/24-agents/c29_lcel.py`](../code/24-agents/c29_lcel.py). Output when run:
+
+    On a 25% monthly NAV fall not cured in 3 business days [Section 5(b)(vi)].
+    RunnableSequence -> ['RunnableParallel', 'ChatPromptTemplate', 'FakeListChatModel', 'StrOutputParser']
+
+### Build one from scratch: a research agent in six steps
+
+Tutorials for beginners usually build the same thing: a research agent that calls an LLM (Claude or GPT), uses tools, and returns structured output your code can rely on. Here is that build for Optional Stopping Capital, with every step visible, so you can explain what a framework's one-liner does underneath:
+
+- **Set up the model and the API key.** A virtual environment, a `.env` file kept out of git, and one line to create the chat model.
+- **Define the output.** A Pydantic model describes the answer you want (topic, summary, sources, tools used), and a parser adds its format instructions to the prompt.
+- **Write the prompt template.** System instructions, the user's query, and an *agent scratchpad* where tool calls and results accumulate.
+- **Add tools.** Prebuilt ones (web search, Wikipedia) or your own: a decorated Python function whose docstring and type hints become the schema the model reads. Good descriptions decide whether the model picks the right tool.
+- **Run the loop.** Call the model; if it requests tools, execute them and append the results; repeat until it answers, with a step limit. That loop is all an "agent executor" is.
+- **Parse the output.** Validate the final text against the Pydantic model, and retry with the error if it fails.
+
+```python
+# Build a tool-calling research agent from scratch with LangChain primitives
+# Steps: model -> structured output schema -> prompt template -> tools -> agent loop -> parse
+import json, pathlib, tempfile
+from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.tools import tool
+from pydantic import BaseModel, Field
+
+# 1. Model + API keys: never in code. Locally a git-ignored .env loaded with python-dotenv;
+#    in production a secrets manager. The real model is one line, then bind the tools:
+#    from langchain_anthropic import ChatAnthropic   (or langchain_openai.ChatOpenAI)
+#    llm = ChatAnthropic(model="<model-name>").bind_tools(list(TOOLS.values()))
+
+# 2. Structured output: the shape your code expects back
+class ResearchBrief(BaseModel):
+    topic: str = Field(description="what was researched")
+    summary: str
+    sources: list[str]
+    tools_used: list[str]
+parser = PydanticOutputParser(pydantic_object=ResearchBrief)
+
+# 3. Prompt template: instructions + format instructions + the question + a scratchpad
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a hedge-fund research assistant. Use tools when needed, then answer ONLY "
+               "in this format:\n{format_instructions}"),
+    ("human", "{query}"),
+    MessagesPlaceholder("agent_scratchpad"),          # tool calls and results accumulate here
+]).partial(format_instructions=parser.get_format_instructions())
+
+# 4. Tools: the docstring and type hints become the schema the model sees
+DOCS_KB = {"terminate": "ISDA Section 5(b)(vi): termination if NAV falls 25% in a month, unless cured in 3 business days."}
+@tool
+def search_agreements(query: str) -> str:
+    """Search Optional Stopping Capital's legal agreements for a question."""   # a 'prebuilt-style' lookup tool
+    return next((v for k, v in DOCS_KB.items() if k in query.lower()), "No matching section.")
+
+OUT = pathlib.Path(tempfile.gettempdir()) / "research_output.txt"
+@tool
+def save_to_file(text: str) -> str:
+    """Save the final research brief to a text file."""                  # a custom tool with a side effect
+    OUT.write_text(text); return f"saved to {OUT.name}"
+TOOLS = {t.name: t for t in (search_agreements, save_to_file)}
+
+# 5. The agent loop: what AgentExecutor / LangGraph's prebuilt agents do for you
+def run_agent(llm, query, max_steps=5):
+    messages = prompt.invoke({"query": query, "agent_scratchpad": []}).to_messages()
+    for _ in range(max_steps):                                   # bounded: no runaway loops
+        ai = llm.invoke(messages); messages.append(ai)
+        if not ai.tool_calls:                                     # no tool requested: final answer
+            return parser.parse(ai.content)                       # 6. parse into the Pydantic model
+        for call in ai.tool_calls:                                # execute each requested tool
+            result = TOOLS[call["name"]].invoke(call["args"]) if call["name"] in TOOLS else "unknown tool"
+            messages.append(ToolMessage(content=result, tool_call_id=call["id"]))
+    raise RuntimeError("step budget exhausted")
+
+# A scripted stand-in for the tool-bound model, so this runs without an API key
+class ScriptedLLM:
+    def __init__(self):
+        self.turns = iter([
+            AIMessage(content="", tool_calls=[{"name": "search_agreements", "args": {"query": "terminate"}, "id": "c1"}]),
+            AIMessage(content="", tool_calls=[{"name": "save_to_file", "args": {"text": "Termination: 25% NAV fall, 3-day cure"}, "id": "c2"}]),
+            AIMessage(content=json.dumps({"topic": "swap termination rights", "summary": "Counterparty may terminate on a 25% monthly NAV fall not cured in 3 business days.",
+                                          "sources": ["Goldman ISDA, Section 5(b)(vi)"], "tools_used": ["search_agreements", "save_to_file"]}))])
+    def invoke(self, messages): return next(self.turns)
+
+print("tool schema the model sees:", search_agreements.args)
+brief = run_agent(ScriptedLLM(), "When can Goldman terminate our swaps? Save a short brief.")
+print(type(brief).__name__, "->", brief.summary, "|", brief.sources, "|", brief.tools_used)
+print("file written:", OUT.read_text())
+```
+
+📄 [`code/24-agents/c47_agent_from_scratch.py`](../code/24-agents/c47_agent_from_scratch.py). Output when run:
+
+    tool schema the model sees: {'query': {'title': 'Query', 'type': 'string'}}
+    ResearchBrief -> Counterparty may terminate on a 25% monthly NAV fall not cured in 3 business days. | ['Goldman ISDA, Section 5(b)(vi)'] | ['search_agreements', 'save_to_file']
+    file written: Termination: 25% NAV fall, 3-day cure
+
+The scripted model stands in for `ChatAnthropic(...).bind_tools(tools)`, so the file runs without an API key. Swap one line for the real thing. From here, the rest of this chapter adds what production needs: checkpoints, human approval, permission gates and idempotent side effects.
+
+### Function calling, and LlamaIndex
+
+**Function calling** is the mechanism under every agent. You describe tools as JSON schemas (name, description, typed parameters). The model replies with a structured tool call instead of text. *Your code* validates the arguments, executes the call and returns the result as a tool message. The model continues until it answers. The model never runs anything itself, which is why the gate in Chapter 20 sits exactly there. Planning patterns sit on top: ReAct (think, act, observe), plan-and-execute (plan the steps, then run them), and reflection (check the result, retry).
+
+**LlamaIndex** is the retrieval-first counterpart to LangChain: data connectors and readers, node parsers (chunking), indexes (vector, keyword, summary, knowledge graph), retrievers, query engines and chat engines (retrieve + synthesise), response synthesisers, and event-driven Workflows for agents. Choose LlamaIndex when the hard part is getting data in and retrieving it well, LangChain and LangGraph when the hard part is orchestration. Many teams use both, or neither, preferring plain Python with the provider SDK.
+
+### Context engineering, protocols and evaluating agents
+
+**Context engineering** is deciding what enters the model's window at each step: instructions, retrieved data, tool results, memory and history, in what order and how much. Most agent failures are context failures: missing, stale, noisy or overflowing. **MCP** standardises how agents reach tools and data; **A2A** standardises how independent agents delegate to each other. The **harness** (context manager, tool registry, state store, policies, tracing) is increasingly where reliability is won.
+
+**Evaluate agents in layers** (model, tool, memory, agent, orchestration, system, application) and **along dimensions** (task success, efficiency, cost, output quality, tool-use correctness, multi-agent coordination, user experience, human–AI collaboration, safety, business impact). Methods: automated metrics, LLM judges calibrated against human annotation, scenario suites with complexity gradients and stress tests, and full tracing (OpenTelemetry, LangSmith, Langfuse and similar). The catalogue of 20 agentic patterns is in Chapter 32.
+
+### At scale: 100K workflows, exactly-once effects
+
+Exactly-once *delivery* doesn't exist in distributed systems. What you can build is exactly-once *effects*: at-least-once delivery plus idempotent handling.
+
+- **Durable state:** every step checkpoints to a database (a Postgres checkpointer, or a workflow engine such as Temporal). Partition by workflow ID so one worker owns a workflow at a time. Optimistic concurrency (a version number) rejects stale writes.
+- **Idempotency keys:** each side effect is keyed by (workflow, step). The receiver dedupes, so a redelivered "pay" is a no-op.
+- **Transactional outbox:** the state change and the intent to call out are written in one database transaction, and a relay delivers the outbox at least once. You can never commit state without the message, or send the message without state.
+- **Sagas:** multi-service workflows get compensating actions (refund, release) instead of distributed transactions.
+- **Fault recovery:** leases or heartbeats re-queue work from dead workers, replay resumes from the last checkpoint, and poison workflows go to a dead-letter queue after N attempts.
+- **LLM-specific:** store model outputs in the checkpoint, so a replay doesn't re-sample a different decision.
+
+```python
+# Exactly-once EFFECTS from at-least-once delivery: idempotency keys + a transactional outbox
+import random, sqlite3
+random.seed(39)
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE steps    (workflow TEXT, step TEXT, result TEXT, PRIMARY KEY (workflow, step));
+CREATE TABLE outbox   (key TEXT PRIMARY KEY, payload TEXT, sent INTEGER DEFAULT 0);
+CREATE TABLE payments (key TEXT PRIMARY KEY, amount REAL);   -- the external system, dedupes on key
+""")
+
+class Crash(Exception): ...
+
+def run_step(wf, step, fn):
+    """Checkpointed step: if it already committed, replay the stored result, don't redo it."""
+    row = db.execute("SELECT result FROM steps WHERE workflow=? AND step=?", (wf, step)).fetchone()
+    if row: return row[0]
+    result = fn()
+    with db:                                                      # ONE transaction: state + intent
+        db.execute("INSERT INTO steps VALUES (?,?,?)", (wf, step, result))
+        if step == "decide" and result == "pay":
+            db.execute("INSERT OR IGNORE INTO outbox (key, payload) VALUES (?,?)", (f"{wf}:pay", "1200.00"))
+    return result
+
+SENDS = [0]
+def relay():
+    """Separate worker: delivers outbox rows at least once; the receiver dedupes by key."""
+    for key, payload in db.execute("SELECT key, payload FROM outbox WHERE sent=0").fetchall():
+        if random.random() < 0.3: raise Crash("relay died after sending, before marking")
+        SENDS[0] += 1
+        db.execute("INSERT OR IGNORE INTO payments VALUES (?,?)", (key, float(payload)))  # idempotent
+        if random.random() < 0.3: raise Crash("crash between send and mark")
+        with db: db.execute("UPDATE outbox SET sent=1 WHERE key=?", (key,))
+
+def workflow(wf):
+    run_step(wf, "assess", lambda: "low_risk")
+    if random.random() < 0.3: raise Crash("worker died mid-workflow")
+    run_step(wf, "decide", lambda: "pay")
+
+for wf in [f"ORD-{i}" for i in range(200)]:
+    for attempt in range(20):                                     # the queue redelivers until done
+        try: workflow(wf); break
+        except Crash: pass
+while db.execute("SELECT COUNT(*) FROM outbox WHERE sent=0").fetchone()[0]:  # relay restarts
+    try: relay()
+    except Crash: pass
+paid = db.execute("SELECT COUNT(*), COUNT(DISTINCT key) FROM payments").fetchone()
+print(f"payment messages sent {SENDS[0]} (redeliveries happen) ->", end=" ")
+print(f"workflows 200 | payments {paid[0]} | distinct {paid[1]} | duplicates {paid[0] - paid[1]}")
+print("outbox undelivered:", db.execute("SELECT COUNT(*) FROM outbox WHERE sent=0").fetchone()[0])
+```
+
+📄 [`code/24-agents/c39_exactly_once.py`](../code/24-agents/c39_exactly_once.py). Output when run:
+
+    payment messages sent 278 (redeliveries happen) -> workflows 200 | payments 200 | distinct 200 | duplicates 0
+    outbox undelivered: 0
+
+### ⚖️ The trade-off card
+
+**Why this**
+
+The process needed durable pauses, auditable steps and approvals before money moves. LangGraph provides checkpointing and interrupt/resume natively, while keeping the control flow explicit rather than leaving it to the LLM.
+
+**Where it breaks**
+
+- Non-idempotent code before `interrupt()` runs twice on resume.
+- An in-memory checkpointer loses paused runs on restart.
+- Framework API churn.
+- Open-ended agents loop: add step limits.
+- Approval fatigue: humans rubber-stamp if asked too often.
+
+**How you'd know it's getting worse**
+
+- Task success rate on a scenario suite.
+- Steps and tool calls per task, and loop or timeout rate.
+- Human override rate: rising means the agent is worse, near zero may mean rubber-stamping.
+- Paused-thread age.
+- Cost per task.
+
+### 🎤 Say it in the room
+
+> "My agent is a graph, not a free-roaming loop. Typed state flows through nodes: assess, which calls RAG and the gap-risk model, then a conditional edge to PM and risk sign-off when the notional is large, then act. I chose LangGraph over plain LangChain chains because I needed cycles, durable checkpointing and native pause and resume. I considered plain function calling, which is simpler but means hand-building persistence, CrewAI and AutoGen, which give more autonomy than a regulated trading process should have, and Temporal, which is great durability but with LLM features done by hand. For human-in-the-loop: compile with a Postgres checkpointer, call interrupt with a payload inside the review node, return it to the UI, and key each run by thread ID. Later, any process resumes it with Command(resume=...). The node re-runs from the top on resume, so everything before the interrupt must be idempotent, and side effects happen only after approval."
+
+### Follow-ups they'll ask
+
+Single agent or multi-agent?  
+Start single, with good tools. Split into a supervisor plus specialists only when the prompts and toolsets genuinely conflict. Each extra agent adds latency, cost and failure modes.
+
+How do you test an agent?  
+A scenario suite with expected tool calls and outcomes, run in CI with mocked tools. Plus trajectory evaluation (did it take sensible steps?) and tracing in production.
+
+---
+[← Chapter 23](23-posttraining.md) · [Contents](../README.md#chapters) · [Chapter 25 →](25-memory.md)

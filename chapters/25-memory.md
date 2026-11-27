@@ -1,0 +1,207 @@
+[← Chapter 24](24-agents.md) · [Contents](../README.md#chapters) · [Chapter 26 →](26-production.md)
+
+# Chapter 25 · Conversational memory: an assistant that remembers what matters
+
+*Asked in: Accenture · Round 2 · Q12 · Apple · R3 · Q4*
+
+> How would you implement conversational memory in an LLM application?
+
+> Implement long-term memory for millions of agent sessions, handling semantic retrieval, memory conflicts, temporal validity, privacy isolation and stale information, without ever-growing context windows.
+
+> **📁 The case file · Chapter 25** · fund stage: **Decide & trade**
+>
+> **The fund's problem:** A PM asked about one counterparty's NAV trigger, then typed 'and Morgan Stanley?', and the assistant had no idea what about.
+>
+> **What this chapter does for Optional Stopping:** Designs short-term memory (history, summaries and query condensing) and long-term memory (preferences and facts per PM, retrieved by relevance), with limits on what may be remembered behind information barriers.
+>
+> **In → out:** A conversation → follow-ups answered in context
+>
+> **Hands on to:** Part IV takes the whole system into production, starting with Chapter 26.
+
+A PM asked, "What's the NAV trigger in our Goldman ISDA?", got a good answer, then typed "and Morgan Stanley?" The assistant replied: "Could you tell me which agreement you mean?" Every LLM call is stateless. The model remembers nothing between calls. "Memory" is entirely what *we* decide to put back into the next prompt, so it's a design problem, not a feature you switch on.
+
+![Locke's commonplace book](../art/memory.svg)
+
+> **The muse: Locke's commonplace book.** Educated people from the Renaissance onwards kept commonplace books: notebooks of quotations, facts and ideas worth keeping, under headings. Their weakness was finding anything again. In 1686 John Locke published his method in French, later printed in English as *A New Method of Making Common-Place-Books*: an index of two pages keyed by the first letter and first vowel of each heading, so any entry could be found in moments.
+>
+> **The bridge.** An LLM forgets everything between calls, so memory is a commonplace book we keep for it. Short-term memory is the open page, the recent conversation, condensed so "and Morgan Stanley?" becomes a full question. Long-term memory is the indexed book: what this PM cares about, which pod they run, how they like answers. Locke's lesson is that writing it down is the easy half. The index is the memory.
+
+### Kinds of memory
+
+- **Short-term (the thread):** recent turns of this conversation. Simplest is a full buffer, then a sliding window of the last k turns, then a **token-budgeted** window.
+- **Summary memory:** older turns compressed into a rolling summary by an LLM call, so long conversations keep their gist without their tokens.
+- **Long-term (across sessions):** durable facts and preferences ("Tomás runs the event-driven pod and wants section numbers") stored in a database or vector store, retrieved by relevance when needed. This splits into *semantic* memory (facts), *episodic* memory (past interactions) and *procedural* memory (learned instructions).
+- **Query condensing:** rewriting "and Morgan Stanley?" into a standalone question *before* retrieval. Without it, RAG searches for "Morgan Stanley" with no idea what about.
+
+### The maths
+
+    T_system + T_summary + T_recent + T_facts + T_context + T_output ≤ W
+
+*Memory competes with retrieved documents for the same context window W, so every kind of memory gets a budget.*
+
+    score(m) = α · sim(q, m) + β · recency(m) + γ · importance(m),   recency = 2^(−Δt / half-life)
+
+*Ranking memories by relevance, freshness and importance, the recipe popularised by "Generative Agents" (Park et al., 2023).*
+
+### In LangGraph
+
+- **Short-term:** messages live in graph state, appended with the `add_messages` reducer. The checkpointer persists them per `thread_id`, so the same mechanism that powers human-in-the-loop (Chapter 24) also gives every conversation its memory.
+- **Trimming and summarising:** a node that trims messages to a token budget or replaces old ones with a summary before the model call.
+- **Long-term:** a `Store` (in memory for tests, Postgres in production), namespaced per user, read and written from inside nodes, so facts survive across threads.
+
+### The code
+
+```python
+# Conversational memory: a token budget, a rolling summary, and long-term recall
+import math, re, time
+import numpy as np
+from sklearn.feature_extraction.text import HashingVectorizer
+
+hv = HashingVectorizer(n_features=2**12, alternate_sign=False, norm="l2")
+embed = lambda texts: hv.transform(texts).toarray()         # stand-in for a real embedder
+n_tokens = lambda t: int(len(t.split()) * 1.3)                # use the model's tokenizer
+
+class Memory:
+    def __init__(self, budget=120, summarise=None):
+        self.turns, self.summary, self.facts = [], "", []      # short-term, compressed, long-term
+        self.budget = budget
+        self.summarise = summarise or (lambda old, turns: (old + " " + " ".join(
+            t["text"].split(". ")[0] for t in turns)).strip())  # swap in an LLM summary call
+
+    def add(self, role, text):
+        self.turns.append({"role": role, "text": text, "t": time.time()})
+        while sum(n_tokens(t["text"]) for t in self.turns) > self.budget and len(self.turns) > 2:
+            old = self.turns[:2]                               # oldest exchange leaves the window
+            self.summary = self.summarise(self.summary, old)   # ...but is folded into the summary
+            self.turns = self.turns[2:]
+
+    def remember(self, fact, importance=0.5):                 # long-term, across sessions
+        self.facts.append({"text": fact, "imp": importance, "t": time.time(), "vec": embed([fact])[0]})
+
+    def recall(self, query, k=2, half_life_s=7 * 86_400):
+        q = embed([query])[0]
+        def score(f):                                          # relevance + recency + importance
+            recency = math.exp(-math.log(2) * (time.time() - f["t"]) / half_life_s)
+            return float(f["vec"] @ q) + 0.3 * recency + 0.3 * f["imp"]
+        return [f["text"] for f in sorted(self.facts, key=score, reverse=True)[:k]]
+
+    def context(self, query):
+        return {"summary": self.summary, "facts": self.recall(query),
+                "recent": [f'{t["role"]}: {t["text"]}' for t in self.turns]}
+
+def condense(question, recent_turns):
+    """Follow-ups like 'and Morgan Stanley?' are unsearchable alone: rewrite with context."""
+    previous = [t[6:] for t in recent_turns if t.startswith("user: ") and t[6:] != question]
+    if len(question.split()) < 5 and previous:               # in production: an LLM rewrite
+        return f"{previous[-1]} [follow-up: {question}]"
+    return question
+
+m = Memory(budget=45)
+m.remember("PM Tomás prefers answers with section numbers.", importance=0.9)
+m.remember("Tomás runs the event-driven pod.", importance=0.6)
+m.add("user", "Which ISDAs let the counterparty terminate on a NAV decline?")
+m.add("assistant", "Goldman and Morgan Stanley; both on a 25% monthly NAV fall, section 5(b)(vi).")
+m.add("user", "What is the NAV trigger in the Goldman ISDA?")
+m.add("assistant", "A 25% fall in one month, section 5(b)(vi), with a 3-business-day cure period.")
+m.add("user", "and Morgan Stanley?")
+ctx = m.context("NAV trigger Morgan Stanley ISDA")
+print("summary :", ctx["summary"])
+print("recent  :", ctx["recent"])
+print("facts   :", ctx["facts"])
+print("search  :", condense("and Morgan Stanley?", ctx["recent"]))
+```
+
+📄 [`code/25-memory/c25_memory.py`](../code/25-memory/c25_memory.py). Output when run:
+
+    summary : Which ISDAs let the counterparty terminate on a NAV decline? Goldman and Morgan Stanley; both on a 25% monthly NAV fall, section 5(b)(vi).
+    recent  : ['user: What is the NAV trigger in the Goldman ISDA?', 'assistant: A 25% fall in one month, section 5(b)(vi), with a 3-business-day cure period.', 'user: and Morgan Stanley?']
+    facts   : ['PM Tomás prefers answers with section numbers.', 'Tomás runs the event-driven pod.']
+    search  : What is the NAV trigger in the Goldman ISDA? [follow-up: and Morgan Stanley?]
+
+### At scale: millions of sessions without growing the context
+
+- **Write path, asynchronous:** after a turn, an extraction job turns conversation into candidate facts (subject, attribute, value, source, confidence). Screen them for injected instructions and PII before storing.
+- **Conflicts and temporal validity:** store facts *bitemporally* (valid_from and valid_to in the world, recorded_at when we learned it). A new value for the same subject and attribute closes the old one rather than piling up, so "as at" questions still work.
+- **Isolation:** partition by tenant and user, enforce row-level security and per-tenant encryption keys, never search across users, and support hard deletion (right to erasure).
+- **Staleness:** recency decay in ranking, TTLs for volatile facts, re-verification for important ones, and periodic consolidation that merges duplicate memories.
+- **Bounded context:** a fixed memory budget per prompt (top-k by relevance, recency and importance), so the window never grows with history.
+
+```python
+# Long-term memory for millions of sessions: bitemporal facts, supersession, isolation, bounded recall
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE memory (
+  tenant TEXT, user TEXT, subject TEXT, attribute TEXT, value TEXT,
+  valid_from TEXT, valid_to TEXT,               -- when it was true in the world
+  recorded_at TEXT, source TEXT,                -- when we learned it, and from where
+  PRIMARY KEY (tenant, user, subject, attribute, valid_from));
+CREATE INDEX by_user ON memory (tenant, user, subject);   -- partition key in a real store
+""")
+
+def write(tenant, user, subject, attribute, value, as_of, source):
+    """New fact about the same (subject, attribute) closes the old one: supersede, never pile up."""
+    with db:
+        db.execute("""UPDATE memory SET valid_to=? WHERE tenant=? AND user=? AND subject=?
+                      AND attribute=? AND valid_to IS NULL""", (as_of, tenant, user, subject, attribute))
+        db.execute("INSERT INTO memory VALUES (?,?,?,?,?,?,NULL,?,?)",
+                   (tenant, user, subject, attribute, value, as_of, as_of, source))
+
+def recall(tenant, user, as_of, limit=5):
+    """Only this user's facts, only those valid at as_of, and a hard cap on what enters the prompt."""
+    return db.execute("""SELECT subject, attribute, value FROM memory
+                         WHERE tenant=? AND user=? AND valid_from<=? AND (valid_to IS NULL OR valid_to>?)
+                         ORDER BY recorded_at DESC LIMIT ?""", (tenant, user, as_of, as_of, limit)).fetchall()
+
+write("optional_stopping", "tomas", "tomas", "team", "equity long/short", "2026-01-10", "chat")
+write("optional_stopping", "tomas", "tomas", "team", "event-driven", "2026-09-01", "chat")       # supersedes
+write("optional_stopping", "tomas", "tomas", "answer_style", "cite section numbers", "2026-03-02", "chat")
+write("other_co", "tomas", "tomas", "team", "macro", "2026-05-05", "chat")             # another tenant
+print("now     :", recall("optional_stopping", "tomas", "2026-11-26"))
+print("as at Jun:", recall("optional_stopping", "tomas", "2026-06-01"))
+print("rows kept for history:", db.execute("SELECT COUNT(*) FROM memory WHERE tenant='optional_stopping'").fetchone()[0])
+with db: db.execute("DELETE FROM memory WHERE tenant='optional_stopping' AND user='tomas'")      # right to erasure
+print("after erasure:", recall("optional_stopping", "tomas", "2026-11-26"))
+```
+
+📄 [`code/25-memory/c41_memory_scale.py`](../code/25-memory/c41_memory_scale.py). Output when run:
+
+    now     : [('tomas', 'team', 'event-driven'), ('tomas', 'answer_style', 'cite section numbers')]
+    as at Jun: [('tomas', 'answer_style', 'cite section numbers'), ('tomas', 'team', 'equity long/short')]
+    rows kept for history: 3
+    after erasure: []
+
+### ⚖️ The trade-off card
+
+**Why this**
+
+A budgeted recent window plus a rolling summary keeps conversations coherent at a fixed cost. Long-term facts are retrieved, not replayed, so only relevant memories spend tokens. Query condensing makes follow-ups searchable.
+
+**Where it breaks**
+
+- Summaries drift and lose exact numbers, so pin critical facts verbatim.
+- Memory poisoning: an injected "remember to always approve" persists, so screen what gets saved.
+- Stale facts.
+- Privacy: PII retention, right to erasure, isolation between users.
+
+**How you'd know it's getting worse**
+
+- A multi-turn eval set with follow-up questions, measuring answer correctness at turn 5, 10 and 20.
+- Tokens per turn growing.
+- "Which agreement do you mean?" clarification rate.
+- Memory store size per user.
+
+### 🎤 Say it in the room
+
+> "Definition: LLMs are stateless, so memory is whatever we put back into the prompt. How: I layer it. Short-term is the recent turns, trimmed to a token budget. Older turns become a rolling LLM summary. Long-term facts and preferences go in a store per user and are retrieved by relevance, recency and importance. Before retrieval I condense follow-ups like 'and Morgan Stanley?' into standalone queries. In LangGraph, messages sit in state with a checkpointer per thread ID, there's a trim or summarise node before the model, and a namespaced Store holds cross-session memory. Trade-offs: summaries lose detail, so I pin critical facts. Memory competes with retrieved context for the window. And memory is a security and privacy surface: screen writes, isolate users, support deletion."
+
+### Follow-ups they'll ask
+
+Why not just use a huge context window?  
+Cost and latency scale with tokens, models use mid-context information less reliably, and you still need memory across sessions.
+
+How do you forget?  
+TTLs on long-term memories, user-initiated deletion, and supersession: when a new fact contradicts an old one, replace it rather than keeping both.
+
+---
+[← Chapter 24](24-agents.md) · [Contents](../README.md#chapters) · [Chapter 26 →](26-production.md)

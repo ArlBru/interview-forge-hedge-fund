@@ -1,0 +1,121 @@
+[← Chapter 1](01-pipeline.md) · [Contents](../README.md#chapters) · [Chapter 3 →](03-loss.md)
+
+# Chapter 2 · The model that aced the past and failed the future
+
+*Asked in: AI Eng · Round 1 · Q1 · Apple · R1 · Q3 · Core-18 · Q4 · Core-18 · Q5*
+
+> Explain the bias-variance tradeoff. How do you identify and address overfitting and underfitting?
+
+> How would you identify and fix overfitting in a production ML model?
+
+> **📁 The case file · Chapter 2** · fund stage: **Signal & risk**
+>
+> **The fund's problem:** The first gap-risk model scored 99.6% on last year's earnings and fell apart on this quarter's.
+>
+> **What this chapter does for Optional Stopping:** Diagnoses why: the model memorised past tickers and dates (variance) instead of learning what fragility looks like. Shows how to find the model that generalises to a period it has never seen, and why this is backtest overfitting by another name.
+>
+> **In → out:** A model that memorises past gaps → one that predicts new ones
+>
+> **Hands on to:** Chapter 3 fixes how the model learns from its worst mistakes.
+
+Our first gap-risk model was a single deep decision tree. Training accuracy was 99.6%. On next quarter's earnings season it fell apart. It hadn't learned what fragility looks like. It had memorised which tickers gapped last year, like a student who learns the past papers instead of the subject. In finance there's a name for this: backtest overfitting.
+
+![Clever Hans, the horse who could count](../art/bias.svg)
+
+> **The muse: Clever Hans, the horse who could count.** In 1900s Berlin, a horse called Clever Hans appeared to do arithmetic, tapping out answers with his hoof. Experts were convinced. Then the psychologist Oskar Pfungst noticed that Hans only got it right when the questioner knew the answer and Hans could see them. The horse was reading tiny changes in posture and face as the count approached the answer. He had learned a cue, not arithmetic.
+>
+> **The bridge.** Our first gap-risk tree was a Clever Hans. It scored 99.6% because it had found cues that happened to line up with last year's gaps, tickers and dates, not the fragility behind them. Pfungst's method is still the test: take away the cue (a new period, unseen companies) and see whether the horse can still count. In finance this failure has its own name, backtest overfitting.
+
+### The maths
+
+Imagine retraining your model on many different training sets drawn from the same world. At a point x, the expected squared error splits exactly into three parts:
+
+    E[(y − f̂(x))²] = (E[f̂(x)] − f(x))² + E[(f̂(x) − E[f̂(x)])²] + σ²
+
+*bias² (wrong on average) + variance (unstable across training sets) + irreducible noise*
+
+**Bias** is a model too simple to represent the truth: a straight line through a wave. **Variance** is a model so flexible it fits the noise, so every new sample gives a different wiggle. You can't drive both to zero with a fixed amount of data. Extra flexibility buys lower bias with higher variance. The idea was made famous by Geman, Bienenstock and Doursat in 1992.
+
+> 🎛️ **Interactive figure:** Drag the polynomial degree and watch train and test error separate. Open it on the [course site](https://arlbru.github.io/interview-forge-hedge-fund/#bias).
+
+### Diagnose, then treat
+
+| Symptom                                       | Diagnosis              | Treatment                                                                                        |
+|-----------------------------------------------|------------------------|--------------------------------------------------------------------------------------------------|
+| High train error, validation close to it      | Underfitting (bias)    | More capacity, better features, less regularisation, train longer, boosting                      |
+| Low train error, much higher validation error | Overfitting (variance) | More data, regularisation (L1/L2, dropout), simpler model, early stopping, bagging, augmentation |
+| Validation curve still falling as data grows  | Variance-limited       | Collecting data will pay off                                                                     |
+| Both curves flat and high as data grows       | Bias-limited           | More data won't help. Change the model or the features.                                          |
+
+Your main tool is the **learning curve**: train and validation error plotted against training-set size, alongside the **validation curve** against a complexity knob.
+
+### The code: measuring bias² and variance directly
+
+```python
+# Chapter 2: measure bias² and variance directly, by re-drawing the world 300 times
+import warnings
+import numpy as np
+warnings.simplefilter("ignore", np.exceptions.RankWarning)
+rng = np.random.default_rng(0)
+truth = lambda x: np.sin(2 * np.pi * x)
+x_test = np.linspace(0.05, 0.95, 60)
+
+def decompose(degree, n_sets=300, n=40, noise=0.3):
+    preds = np.empty((n_sets, x_test.size))
+    for i in range(n_sets):                      # a fresh training set each time
+        x = rng.uniform(0, 1, n)
+        y = truth(x) + rng.normal(0, noise, n)
+        preds[i] = np.polyval(np.polyfit(x, y, degree), x_test)
+    bias2 = np.mean((preds.mean(0) - truth(x_test)) ** 2)
+    var = np.mean(preds.var(0))
+    return bias2, var, noise ** 2
+
+print("degree   bias²   variance   noise   expected test MSE")
+for d in [1, 3, 5, 9, 11]:
+    b, v, s = decompose(d)
+    print(f"{d:>4}   {b:7.3f}  {v:8.3f}   {s:5.2f}   {b + v + s:8.3f}")
+```
+
+📄 [`code/02-bias/c02_bias_variance.py`](../code/02-bias/c02_bias_variance.py). Output when run:
+
+    degree   bias²   variance   noise   expected test MSE
+       1     0.154     0.015    0.09      0.259
+       3     0.003     0.009    0.09      0.102
+       5     0.000     0.016    0.09      0.106
+       9     0.001     0.142    0.09      0.232
+      11     0.002     0.381    0.09      0.473
+
+### ⚖️ The trade-off card
+
+**Why this**
+
+The decomposition tells you which lever to pull: capacity for bias, data or regularisation for variance. Without it, tuning is guesswork.
+
+**Where it breaks**
+
+- Very over-parameterised deep networks can show "double descent", where test error falls again past the interpolation point, so the classic U is not universal.
+- The clean formula is for squared error. Classification losses decompose less neatly.
+
+**How you'd know it's getting worse**
+
+- A growing train/validation gap across retrains.
+- Performance that drops on each new month versus a stable backtest.
+- High variance of the metric across seeds or folds.
+
+### 🎤 Say it in the room
+
+> "Expected error splits into bias squared, variance and irreducible noise. Bias means the model is systematically wrong because it's too simple. Variance means it's unstable because it fits the noise. I diagnose with learning curves. If train and validation error are both high and close together, it's bias, so I add capacity or features. If train is low and validation is much higher, it's variance, so I add data, regularise, simplify, stop early or bag. Bagging cuts variance and boosting cuts bias, which is why random forests and gradient boosting fail in opposite ways. One caveat: huge neural networks can show double descent, so I trust validation curves over the textbook U."
+
+### Follow-ups they'll ask
+
+Does more data fix underfitting?  
+No. More data reduces variance. A biased model fits a million rows just as badly as a thousand.
+
+Where does regularisation sit in this picture?  
+It deliberately adds a little bias to remove a lot of variance. The penalty λ is the dial between the two.
+
+What's double descent?  
+As capacity passes the point where the model can interpolate the training data, test error can peak and then fall again. Implicit regularisation from SGD and from choosing the minimum-norm solution are part of the explanation.
+
+---
+[← Chapter 1](01-pipeline.md) · [Contents](../README.md#chapters) · [Chapter 3 →](03-loss.md)

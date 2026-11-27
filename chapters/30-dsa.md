@@ -1,0 +1,391 @@
+[← Chapter 29](29-concurrency.md) · [Contents](../README.md#chapters) · [Chapter 31 →](31-gym.md)
+
+# Chapter 30 · The whiteboard round: think out loud, then code
+
+*Asked in: AI Eng · Round 2 · Q4 · Wipro · Round 2 · Q3 · Bain · R2 · Q2, Q4 · AIMLInterviews · ML coding · Core-18 · Q1 · Core-18 · Q2 · Core-18 · Q3*
+
+> Write Python code to solve a medium-level data structures and algorithms problem. Explain your approach, time complexity, and space complexity.
+
+> Python: find the second-largest element in a list, with time and space complexity.
+
+> Bain: walk through the architecture of your Order Book project; its use cases in high-frequency trading. Plus the classic ML-coding round: implement it from scratch.
+
+> How do lists, tuples, sets and dictionaries differ? How would you handle missing values, duplicates and outliers? What is the difference between NumPy arrays and pandas DataFrames?
+
+> **📁 The case file · Chapter 30** · fund stage: **Run & improve**
+>
+> **The fund's problem:** The interviewers want to see you code, and quant firms love an order book.
+>
+> **What this chapter does for Optional Stopping:** Drills the data structures and algorithms the fund's systems actually use: order books, heaps for top-k tickers, sliding windows, LRU price caches, graphs and union-find for linked accounts.
+>
+> **In → out:** A problem statement → correct, efficient code you can explain
+>
+> **Hands on to:** Chapter 31 drills the ML building blocks.
+
+The interviewer cares less about the answer than about how you get there. Use the same six steps every time: **clarify** (inputs, duplicates, empty cases), **examples** (including edge cases), **brute force** stated out loud with its complexity, **optimise** (what's repeated? what can a hash map, heap or two pointers remove?), **code** cleanly, and **test** by walking an example through and stating time and space.
+
+![Euler's bridges of Königsberg](../art/dsa.svg)
+
+> **The muse: Euler's bridges of Königsberg.** The citizens of Königsberg liked to ask whether you could walk through the city crossing each of its seven bridges exactly once. In 1736 Leonhard Euler proved you can't, and in doing so threw away everything that didn't matter: the shapes of the land, the lengths of the bridges, the streets. What was left was dots and lines, and a rule about how many lines meet at each dot. Graph theory was born from a Sunday walk.
+>
+> **The bridge.** Data structures and algorithms rounds are Euler's move: strip the story down to the structure that matters. An order book is two heaps (or sorted maps) of price levels. "Which tickers traded most in the last minute" is a heap over a sliding window. A price cache is an LRU: a hash map plus a linked list. Linked trading accounts are a graph, and union-find groups them. See the shape and the algorithm follows.
+
+### Problem 1: second-largest element
+
+Clarify first: with \[4, 9, 9\], is the answer 9 or 4? Usually "second largest *distinct*" is meant, so 4. What should an empty list or \[5, 5\] return? Brute force: `sorted(set(nums))[-2]` is O(n log n) time and O(n) space. Optimal: one pass tracking the top two, O(n) time and O(1) space. Avoid `nums.remove(max(nums))`: it's two passes, it mutates the input, and it gets duplicates wrong.
+
+### Problem 2: top-k most frequent loss causes
+
+Sorting all counts is O(n log n). A min-heap of size k gives O(n log k). Bucket sort by frequency gives O(n), because a frequency can't exceed n.
+
+### Problem 3: LRU cache, as used for query embeddings
+
+We want get and put in O(1). A hash map gives O(1) lookup, and a doubly linked list gives O(1) move-to-front and eviction. Python's `OrderedDict` is both.
+
+### The code
+
+```python
+# Chapter 11: two medium problems you can solve on a whiteboard
+from collections import Counter, OrderedDict
+import heapq
+
+def top_k_frequent(items, k):
+    """Bucket sort by frequency. Time O(n), space O(n)."""
+    counts = Counter(items)                       # O(n)
+    buckets = [[] for _ in range(len(items) + 1)]
+    for item, c in counts.items():
+        buckets[c].append(item)
+    out = []
+    for c in range(len(buckets) - 1, 0, -1):      # highest frequency first
+        for item in buckets[c]:
+            out.append(item)
+            if len(out) == k:
+                return out
+    return out
+
+def top_k_heap(items, k):
+    """Heap version. Time O(n log k), space O(n). Better when k is tiny."""
+    return [x for x, _ in heapq.nlargest(k, Counter(items).items(), key=lambda kv: kv[1])]
+
+class LRUCache:
+    """get and put in O(1): a hash map + a doubly linked list (OrderedDict is both)."""
+    def __init__(self, capacity):
+        self.cap, self.data = capacity, OrderedDict()
+    def get(self, key):
+        if key not in self.data:
+            return -1
+        self.data.move_to_end(key)                # mark as most recently used
+        return self.data[key]
+    def put(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.cap:
+            self.data.popitem(last=False)         # evict least recently used
+
+def second_largest(nums):
+    """Largest value strictly below the max. One pass: time O(n), space O(1)."""
+    first = second = None
+    for x in nums:
+        if first is None or x > first:
+            first, second = x, first            # old max becomes runner-up
+        elif x != first and (second is None or x > second):
+            second = x
+    return second                               # None if fewer than 2 distinct values
+
+causes = ["flood", "fire", "flood", "theft", "flood", "fire", "hail"]
+assert top_k_frequent(causes, 2) == ["flood", "fire"]
+assert top_k_heap(causes, 2) == ["flood", "fire"]
+assert top_k_frequent([], 3) == []
+cache = LRUCache(2)
+cache.put("a", 1); cache.put("b", 2); cache.get("a"); cache.put("c", 3)
+assert cache.get("b") == -1 and cache.get("a") == 1 and cache.get("c") == 3
+assert second_largest([4, 9, 2, 9, 7]) == 7          # duplicates of the max
+assert second_largest([-3, -1, -2]) == -2 and second_largest([5, 5]) is None
+assert second_largest([]) is None
+print("all tests pass")
+```
+
+📄 [`code/30-dsa/c11_dsa.py`](../code/30-dsa/c11_dsa.py). Output when run:
+
+    all tests pass
+
+| Solution                   | Time       | Space       | Note                                                                 |
+|----------------------------|------------|-------------|----------------------------------------------------------------------|
+| Second largest, one pass   | O(n)       | O(1)        | Handles duplicates and returns None for fewer than 2 distinct values |
+| Second largest, sort a set | O(n log n) | O(n)        | Fine as a first answer; say why you'd improve it                     |
+| Top-k, bucket sort         | O(n)       | O(n)        | Best for exact counts in memory                                      |
+| Top-k, heap                | O(n log k) | O(n + k)    | Best when k is tiny; nlargest uses a heap                            |
+| LRU get and put            | O(1)       | O(capacity) | Hash map + doubly linked list                                        |
+
+### The ML coding round: write the classics from scratch
+
+Many AI and ML loops add an ML-coding round. The AIMLInterviews guide lists 41 such problems, from softmax and k-means to KV caches and DPO losses. The four below are the ones most often expected from memory. Others are already in this course: attention (Chapter 9), sampling and KV cache (Chapter 11), contrastive loss (Chapter 14), LoRA (Chapter 10), DPO (Chapter 23), sliding-window memory (Chapter 25), retries with idempotency (Chapters 24 and 28).
+
+```python
+# The ML coding round: classics you may be asked to write from scratch
+import numpy as np
+rng = np.random.default_rng(35)
+
+def softmax_cross_entropy(logits, y):
+    """Numerically stable: subtract the row max, use log-sum-exp."""
+    z = logits - logits.max(axis=1, keepdims=True)
+    log_p = z - np.log(np.exp(z).sum(axis=1, keepdims=True))
+    return -log_p[np.arange(len(y)), y].mean()
+
+def kmeans(X, k, iters=50, seed=0):
+    r = np.random.default_rng(seed)
+    C = [X[r.integers(len(X))]]                                                 # k-means++ init:
+    for _ in range(k - 1):                                                     # far points are likelier
+        d2 = np.min(((X[:, None] - np.array(C)[None]) ** 2).sum(-1), axis=1)
+        C.append(X[r.choice(len(X), p=d2 / d2.sum())])
+    C = np.array(C)
+    for _ in range(iters):
+        labels = np.argmin(((X[:, None] - C[None]) ** 2).sum(-1), axis=1)       # assign
+        new = np.array([X[labels == j].mean(0) if np.any(labels == j) else C[j] for j in range(k)])
+        if np.allclose(new, C): break                                          # converged
+        C = new                                                                # update
+    return C, labels
+
+def reservoir_sample(stream, k, seed=0):
+    """Uniform sample of k items from a stream of unknown length, O(k) memory."""
+    r = np.random.default_rng(seed); out = []
+    for i, x in enumerate(stream):
+        if i < k: out.append(x)
+        elif (j := r.integers(0, i + 1)) < k: out[j] = x
+    return out
+
+def roc_auc(y, s):
+    """P(score of a random positive > random negative), ties count half. O(n log n) via ranks."""
+    order = np.argsort(s); ranks = np.empty(len(s)); ranks[order] = np.arange(1, len(s) + 1)
+    for v in np.unique(s):                                                     # average tied ranks
+        m = s == v; ranks[m] = ranks[m].mean()
+    pos = y == 1; n1, n0 = pos.sum(), (~pos).sum()
+    return (ranks[pos].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
+
+print("CE with logits of 1000, no overflow:", abs(round(softmax_cross_entropy(np.array([[1000., 0.], [0., 1000.]]), np.array([0, 1])), 6)))
+X = np.vstack([rng.normal(c, 0.3, (50, 2)) for c in [(0, 0), (3, 3), (0, 3)]])
+C, _ = kmeans(X, 3); print("k-means centres:", np.round(C[np.argsort(C[:, 0] + C[:, 1])], 1).tolist())
+print("reservoir of 5 from 1..1,000,000:", reservoir_sample(range(1, 1_000_001), 5))
+y = rng.integers(0, 2, 2000); s = y + rng.normal(0, 1, 2000)
+from sklearn.metrics import roc_auc_score
+print(f"ROC-AUC mine {roc_auc(y, s):.4f}  sklearn {roc_auc_score(y, s):.4f}")
+```
+
+📄 [`code/30-dsa/c35_ml_coding.py`](../code/30-dsa/c35_ml_coding.py). Output when run:
+
+    CE with logits of 1000, no overflow: 0.0
+    k-means centres: [[-0.0, -0.0], [0.0, 3.0], [3.1, 3.1]]
+    reservoir of 5 from 1..1,000,000: [300103, 909048, 600035, 355475, 467323]
+    ROC-AUC mine 0.7649  sklearn 0.7649
+
+### Problem 4: a limit order book
+
+An order book holds resting buy orders (bids) and sell orders (asks). An incoming order matches against the best opposite price, earliest order first (price-time priority), and any remainder rests on the book. Two heaps give O(log n) inserts and O(1) best-price lookups. Cancellations are marked and lazily removed when they reach the top. In real exchanges, each price level is a FIFO queue in a sorted map, and the matching engine is single-threaded per instrument for determinism.
+
+**Why it matters in high-frequency trading:** the book *is* the market's state. Features like the bid–ask spread, mid-price, order-book imbalance (bid volume minus ask volume, divided by their sum) and queue position are short-horizon predictors of price moves. And at HFT speeds, latency (microseconds), memory layout and determinism matter more than model complexity, which is why such systems are written in C++ or Rust, with Python for research.
+
+```python
+# A limit order book: price-time priority with two heaps and lazy cancellation
+import heapq, itertools
+from dataclasses import dataclass
+
+@dataclass
+class Order:
+    id: int; side: str; price: float; qty: int; live: bool = True
+
+class OrderBook:
+    """Best bid = highest buy, best ask = lowest sell. Ties go to the earliest order (FIFO)."""
+    def __init__(self):
+        self.bids, self.asks, self.orders, self.seq = [], [], {}, itertools.count()
+
+    def add(self, oid, side, price, qty):                       # O(log n) per insert + matches
+        o, trades = Order(oid, side, price, qty), []
+        book, cross = (self.asks, lambda p: p <= price) if side == "buy" else (self.bids, lambda p: p >= price)
+        while o.qty and book:
+            key, _, top = book[0]
+            if not top.live: heapq.heappop(book); continue      # lazy delete of cancelled orders
+            best = key if side == "buy" else -key
+            if not cross(best): break
+            fill = min(o.qty, top.qty); o.qty -= fill; top.qty -= fill
+            trades.append((top.id, oid, best, fill))            # trade at the resting order's price
+            if top.qty == 0: top.live = False; heapq.heappop(book)
+        if o.qty:                                               # rest the remainder on the book
+            heapq.heappush(self.bids if side == "buy" else self.asks,
+                           (-price if side == "buy" else price, next(self.seq), o))
+            self.orders[oid] = o
+        return trades
+
+    def cancel(self, oid):                                      # O(1): mark, clean up later
+        if oid in self.orders: self.orders[oid].live = False
+
+    def top(self):
+        for book in (self.bids, self.asks):
+            while book and not book[0][2].live: heapq.heappop(book)
+        bid = -self.bids[0][0] if self.bids else None
+        ask = self.asks[0][0] if self.asks else None
+        return bid, ask
+
+ob = OrderBook()
+ob.add(1, "sell", 101.0, 5); ob.add(2, "sell", 101.0, 5); ob.add(3, "sell", 102.0, 10)
+ob.add(4, "buy", 99.0, 7); ob.cancel(4); ob.add(5, "buy", 98.5, 3)
+print("trades:", ob.add(6, "buy", 101.5, 8))                   # fills order 1 fully, then 2 partly
+bid, ask = ob.top()
+print(f"best bid {bid}, best ask {ask}, spread {ask - bid:.2f}, mid {(ask + bid) / 2:.2f}")
+assert ob.top() == (98.5, 101.0)
+```
+
+📄 [`code/30-dsa/c36_orderbook.py`](../code/30-dsa/c36_orderbook.py). Output when run:
+
+    trades: [(1, 6, 101.0, 5), (2, 6, 101.0, 3)]
+    best bid 98.5, best ask 101.0, spread 2.50, mid 99.75
+
+### Python and data essentials: containers, NumPy vs pandas, cleaning
+
+| Type  | Ordered         | Mutable | Duplicates  | Lookup       | Use for                                                        |
+|-------|-----------------|---------|-------------|--------------|----------------------------------------------------------------|
+| list  | Yes             | Yes     | Yes         | O(n) search  | Sequences you append to and iterate                            |
+| tuple | Yes             | No      | Yes         | O(n) search  | Fixed records; hashable, so usable as dict keys (ticker, date) |
+| set   | No              | Yes     | No          | O(1) average | Membership tests, de-duplication, set algebra                  |
+| dict  | Insertion order | Yes     | Unique keys | O(1) average | Key → value mappings, counting, caches                         |
+
+**NumPy versus pandas:** a NumPy array is one block of a single dtype with positional indexing and fast vectorised maths: model inputs, matrices, embeddings. A pandas DataFrame is a labelled table of columns that can each have a different type, with indexes, joins, group-bys, missing-value handling and time series: price histories, position extracts, feature engineering. pandas is built on NumPy, and `.to_numpy()` hands the numbers to a model.
+
+**Cleaning a market-data extract:** *duplicates*: decide the business key and which version wins (here, the latest correction per ticker and date). *Missing values*: ask whether missingness is informative (a stock that didn't trade was probably suspended), add an indicator, impute with training-set statistics or use a model that handles NaNs. Never forward-fill across a gap you couldn't have known about. *Outliers*: flag with IQR or z-scores, then investigate. A −40% day may be a genuine crash to keep, or a missed stock split to fix, not an error to delete.
+
+```python
+# Python & data essentials: containers, NumPy vs pandas, and cleaning a market-data extract
+import time
+import numpy as np
+import pandas as pd
+
+# 1. Containers: pick by mutability, ordering, uniqueness and lookup cost
+sectors_list = ["tech", "energy", "tech"]          # ordered, mutable, duplicates allowed, O(n) membership
+price_key = ("AAPL", "2026-11-27")                   # ordered, IMMUTABLE -> hashable, can be a dict key or set member
+sectors_set = set(sectors_list)                     # unordered, unique, O(1) average membership
+close_by_key = {price_key: 231.4}               # key -> value, O(1) average lookup, insertion-ordered (3.7+)
+big = list(range(1_000_000)); big_set = set(big)
+t = time.perf_counter(); 999_999 in big; t_list = time.perf_counter() - t
+t = time.perf_counter(); 999_999 in big_set; t_set = time.perf_counter() - t
+print(f"membership: list {t_list * 1e3:.2f} ms vs set {t_set * 1e6:.1f} µs | unique sectors {sorted(sectors_set)}")
+try:
+    {["mutable", "list"]: 1}
+except TypeError as e:
+    print("lists can't be dict keys:", e)
+
+# 2. NumPy vs pandas: one typed block of numbers vs a labelled table of mixed columns
+arr = np.array([[1200.0, 3], [560.0, 1]])         # homogeneous dtype, positional, fast vectorised maths
+df = pd.DataFrame({"ticker": ["AAPL", "XOM"], "close": [231.4, 118.2], "sector": ["tech", "energy"]})
+print("numpy dtype:", arr.dtype, "| pandas dtypes:", dict(df.dtypes.astype(str)))
+print("pandas sits on numpy:", type(df["close"].to_numpy()).__name__)
+
+# 3. Cleaning: missing values, duplicates, outliers
+raw = pd.DataFrame({
+    "ticker": ["AAA", "BBB", "BBB", "CCC", "DDD", "EEE", "FFF"],
+    "updated": pd.to_datetime(["2026-01-02", "2026-01-03", "2026-01-09", "2026-01-04", "2026-01-05", "2026-01-06", "2026-01-07"]),
+    "ret_pct": [0.8, 0.5, 0.6, np.nan, 0.9, -40.0, 0.7],
+    "volume_m": [3, 10, 10, 7, np.nan, 2, 5]})
+# duplicates: same ticker re-sent by a later correction -> keep the latest version per business key
+clean = raw.sort_values("updated").drop_duplicates("ticker", keep="last")
+# missing: record that it was missing (often informative), then impute with TRAINING statistics
+for col in ["ret_pct", "volume_m"]:
+    clean[col + "_missing"] = clean[col].isna()
+    clean[col] = clean[col].fillna(clean[col].median())
+# outliers: flag with the IQR rule. A -40% day may be a real crash (or a missed split), so flag, don't delete
+q1, q3 = clean["ret_pct"].quantile([0.25, 0.75]); lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+clean["ret_outlier"] = ~clean["ret_pct"].between(lo, hi)
+print(clean[["ticker", "ret_pct", "ret_pct_missing", "ret_outlier"]].to_string(index=False))
+```
+
+📄 [`code/30-dsa/c48_python_basics.py`](../code/30-dsa/c48_python_basics.py). Output when run:
+
+    membership: list 6.72 ms vs set 2.3 µs | unique sectors ['energy', 'tech']
+    lists can't be dict keys: unhashable type: 'list'
+    numpy dtype: float64 | pandas dtypes: {'ticker': 'str', 'close': 'float64', 'sector': 'str'}
+    pandas sits on numpy: ndarray
+    ticker  ret_pct  ret_pct_missing  ret_outlier
+       AAA      0.8            False        False
+       CCC      0.7             True        False
+       DDD      0.9            False        False
+       EEE    -40.0            False         True
+       FFF      0.7            False        False
+       BBB      0.6            False        False
+
+### Python and data fluency
+
+Many screens open with "write some Python" before any ML. What they check: vectorising instead of looping, merging safely (declaring the cardinality you expect), groupby and aggregation, generators for streaming large files, type hints, and small tests. These habits show up in every other chapter's code.
+
+```python
+# Python and data fluency interviewers probe: vectorise, merge safely, stream, type, test
+import time
+from typing import Iterator
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(43)
+trades = pd.DataFrame({"trade_id": range(200_000), "account_id": rng.integers(0, 50_000, 200_000),
+                       "notional": rng.lognormal(7, 1, 200_000)})
+accounts = pd.DataFrame({"account_id": range(50_000), "pod": rng.choice(["equity", "macro", "credit", "event"], 50_000)})
+
+t = time.perf_counter(); slow = [p * 1.2 if p > 1000 else p for p in trades.notional]; t_loop = time.perf_counter() - t
+t = time.perf_counter(); fast = np.where(trades.notional > 1000, trades.notional * 1.2, trades.notional); t_vec = time.perf_counter() - t
+print(f"loop {t_loop * 1e3:.0f} ms vs vectorised {t_vec * 1e3:.1f} ms  (same result: {np.allclose(slow, fast)})")
+
+# Merges: declare the expected cardinality, or a duplicated key silently multiplies rows
+merged = trades.merge(accounts, on="account_id", how="left", validate="many_to_one")
+summary = merged.groupby("pod", as_index=False).agg(trades=("trade_id", "size"), notional=("notional", "sum"))
+print(summary.round(0).to_string(index=False))
+try:
+    trades.merge(pd.concat([accounts, accounts.head(1)]), on="account_id", validate="many_to_one")
+except pd.errors.MergeError as e:
+    print("caught duplicate key:", str(e)[:48], "...")
+
+def read_in_batches(n_rows: int, batch: int = 50_000) -> Iterator[pd.DataFrame]:
+    """Generators keep memory flat: process a stream without loading it all."""
+    for start in range(0, n_rows, batch):
+        yield trades.iloc[start:start + batch]
+print("streamed total notional matches:", np.isclose(sum(b.notional.sum() for b in read_in_batches(len(trades))), trades.notional.sum()))
+```
+
+📄 [`code/30-dsa/c43_python.py`](../code/30-dsa/c43_python.py). Output when run:
+
+    loop 21 ms vs vectorised 2.7 ms  (same result: True)
+       pod  trades   notional
+    credit   50323 91569357.0
+    equity   49621 89074597.0
+     event   50726 91403244.0
+     macro   49330 88823629.0
+    caught duplicate key: Merge keys are not unique in right dataset; not  ...
+    streamed total notional matches: True
+
+### ⚖️ The trade-off card
+
+**Why this**
+
+Name the brute force, then remove the repeated work with the right structure. For second-largest, two variables replace a sort. Bucket sort exploits the fact that frequencies are bounded by n. The LRU pairs a map with a list.
+
+**Where it breaks**
+
+- Unclarified duplicates give a "wrong" second-largest.
+- Streams too big for memory: approximate top-k with Misra–Gries or Count-Min sketch.
+- A shared LRU across threads needs a lock.
+- Big-O hides constants: for n = 50, sorting is fine.
+
+**How you'd know it's getting worse**
+
+- Tests for edge cases (empty, all equal, negatives, ties) written before you say "done".
+- In production: cache hit rate and memory, and the error of sketch-based counts.
+
+### 🎤 Say it in the room
+
+> "For second-largest, I'd confirm we mean the largest distinct value below the maximum, and what to return for fewer than two distinct values. The brute force is sorting the unique values: n log n time and linear space. Better is one pass with two variables. If x beats first, second takes first's old value and first becomes x. Else if x differs from first and beats second, it becomes second. That's O(n) time, O(1) space, and it handles duplicates and negatives. I'd test it on \[4, 9, 2, 9, 7\], \[5, 5\], negatives and the empty list."
+
+### Follow-ups they'll ask
+
+k-th largest in general?  
+A min-heap of size k, O(n log k), or quickselect, O(n) on average and O(n²) in the worst case.
+
+Thread-safe LRU?  
+Wrap get and put in a lock, or use `functools.lru_cache` for pure functions. Distributed caching goes to Redis with TTLs.
+
+---
+[← Chapter 29](29-concurrency.md) · [Contents](../README.md#chapters) · [Chapter 31 →](31-gym.md)

@@ -1,0 +1,176 @@
+[← Chapter 27](27-deploy.md) · [Contents](../README.md#chapters) · [Chapter 29 →](29-concurrency.md)
+
+# Chapter 28 · When the API says 429: retries, latency and token limits
+
+*Asked in: Accenture · Round 2 · Q14*
+
+> How do you handle API failures, retries, latency and token limits in production?
+
+> **📁 The case file · Chapter 28** · fund stage: **Run & improve**
+>
+> **The fund's problem:** During earnings season the LLM provider rate-limited the fund at the open, and instant retries turned a blip into a twenty-minute outage.
+>
+> **What this chapter does for Optional Stopping:** Classifies errors, retries with backoff and jitter, adds circuit breakers and fallbacks, idempotency keys on anything that sends an order, and token budgets so long filings don't overflow the window.
+>
+> **In → out:** A fragile dependency → a service that degrades gracefully
+>
+> **Hands on to:** Chapter 29 makes the overnight pipeline fast.
+
+Earnings season, 9:31 a.m. New York. The LLM provider started returning HTTP 429 (rate limited), the research assistant retried instantly, every replica did the same, and the retry storm kept the provider down for twenty minutes, right when PMs needed the overnight filings summarised. The model was fine. The *plumbing* around it wasn't. A GenAI app is a distributed system with a slow, expensive, sometimes-unavailable dependency at its heart. Design for it.
+
+![Aesop's oak and reed](../art/resilience.svg)
+
+> **The muse: Aesop's oak and reed.** In Aesop's fable an oak, proud of its strength, mocks a reed for bending in every breeze. A great storm comes. The reed bends flat and rises again afterwards. The oak stands rigid, and is torn up by the roots. Strength that can't give way has only one way to fail.
+>
+> **The bridge.** A GenAI service that retries instantly and forever is the oak: when the provider rate-limits at the open, every replica hammers it and the storm never ends. The reed backs off, with exponential delays and jitter, honours Retry-After, opens a circuit breaker during an outage, falls back to another model or a cached answer, and puts idempotency keys on anything that sends an order, so bending twice never trades twice.
+
+### Failures and retries
+
+- **Classify errors.** Retry the transient ones: 429, 500–504, timeouts, dropped connections. Don't retry the permanent ones: 400 bad request, 401/403 auth, content-policy refusals. Fix those instead.
+- **Exponential backoff with jitter**, honouring the provider's `Retry-After` header, with a maximum number of attempts.
+- **Timeouts** on every call, plus an overall deadline for the user request.
+- **Circuit breaker:** after repeated failures, stop calling for a cool-down, then send one probe (half-open).
+- **Fallbacks:** a second model or provider or region, then a cached answer, then an honest "try again shortly".
+- **Idempotency keys** on anything with side effects, so a retried request doesn't send an order twice.
+- **Validate outputs:** malformed JSON gets one repair retry with the validation error included.
+
+&nbsp;
+
+    sleep_n = uniform(0, min(cap, base · 2ⁿ))
+
+*Full jitter spreads retries out, so a thousand clients don't hit the provider again at the same instant (the "thundering herd").*
+
+    P(success within n tries) = 1 − pⁿ   (only if failures are independent)
+
+*With p = 0.1, three tries give 99.9%. During an outage failures are correlated, retries add load and not success, which is the breaker's job.*
+
+### Latency
+
+- **Stream tokens.** Users judge time-to-first-token, not total time.
+- **Use smaller models** where they suffice (routing, classification, query rewriting), and the big model only for the final answer.
+- **Cache:** provider prompt caching for long fixed prefixes, exact-match and semantic caches for repeated questions, cached embeddings.
+- **Do less:** fewer, better chunks (Chapter 17), shorter prompts, capped `max_tokens`, parallel tool calls and retrieval (Chapter 29), regional endpoints.
+
+### Token limits
+
+    T_system + T_history + T_context + T_max_output ≤ W
+
+*Count with the model's own tokenizer before sending. When over budget: trim history (Chapter 25), drop the weakest chunks, summarise, or map-reduce over long documents.*
+
+Also watch the response: a `finish_reason` of "length" means the answer was cut off. Continue it or ask for less. And track rate limits in tokens per minute as well as requests per minute, with a client-side limiter that keeps you under both.
+
+### The code
+
+```python
+# Production LLM calls: retry with backoff + jitter, deadline, circuit breaker, fallback, token budget
+import asyncio, random, time
+
+class RetryableError(Exception): ...          # 429, 500-504, timeouts
+class FatalError(Exception): ...              # 400 bad request, 401 auth: retrying won't help
+
+class CircuitBreaker:
+    """Stop hammering a provider that is down; probe again after a cool-down."""
+    def __init__(self, threshold=3, cooldown=5.0):
+        self.fails, self.threshold, self.cooldown, self.opened = 0, threshold, cooldown, None
+    def allow(self):
+        return self.opened is None or time.monotonic() - self.opened > self.cooldown  # half-open probe
+    def record(self, ok):
+        self.fails = 0 if ok else self.fails + 1
+        self.opened = time.monotonic() if self.fails >= self.threshold else (None if ok else self.opened)
+
+async def call_with_retry(fn, *, attempts=4, base=0.2, cap=4.0, timeout=2.0, breaker=None):
+    for attempt in range(attempts):
+        if breaker and not breaker.allow():
+            raise RetryableError("circuit open")
+        try:
+            result = await asyncio.wait_for(fn(), timeout)               # per-call timeout
+            breaker and breaker.record(True)
+            return result
+        except (RetryableError, asyncio.TimeoutError) as e:
+            breaker and breaker.record(False)
+            if attempt == attempts - 1:
+                raise RetryableError(str(e) or "timeout")
+            sleep = random.uniform(0, min(cap, base * 2 ** attempt))  # exponential backoff, full jitter
+            print(f"  attempt {attempt + 1} failed ({e or 'timeout'}), retrying in {sleep:.2f}s")
+            await asyncio.sleep(sleep)                                   # honour Retry-After if given
+
+async def answer(prompt, providers, breakers):
+    for name, fn in providers:                                           # primary, then fallback
+        try:
+            return name, await call_with_retry(lambda: fn(prompt), breaker=breakers[name])
+        except RetryableError as e:
+            print(f"  {name} gave up: {e}")
+    return "cache", "Service busy. Here is the last cached answer."     # graceful degradation
+
+def fit_budget(system, history, chunks, window=8_000, max_output=800, n=lambda t: int(len(t.split()) * 1.3)):
+    """system + history + context + output must fit the window: drop oldest history, then weakest chunks."""
+    history, chunks = list(history), list(chunks)                        # chunks sorted best-first
+    total = lambda: n(system) + sum(map(n, history)) + sum(map(n, chunks)) + max_output
+    while total() > window and len(history) > 2: history.pop(0)
+    while total() > window and len(chunks) > 1: chunks.pop()
+    return history, chunks, total()
+
+random.seed(3)
+calls = {"primary": 0}
+async def flaky_primary(prompt):
+    calls["primary"] += 1
+    await asyncio.sleep(0.01)
+    raise RetryableError("429 rate limited")
+async def steady_fallback(prompt):
+    await asyncio.sleep(0.05)
+    return f"answer to: {prompt}"
+
+breakers = {"primary": CircuitBreaker(threshold=3), "fallback": CircuitBreaker()}
+print(asyncio.run(answer("Summarise the overnight 10-K for ACME", [("primary", flaky_primary), ("fallback", steady_fallback)], breakers)))
+print("primary called", calls["primary"], "times; circuit open:", not breakers["primary"].allow())
+h, c, t = fit_budget("You are a research assistant.", ["turn " * 400] * 10, ["chunk " * 350] * 12)
+print(f"kept {len(h)} history turns and {len(c)} chunks -> {t:,} tokens")
+```
+
+📄 [`code/28-resilience/c26_resilience.py`](../code/28-resilience/c26_resilience.py). Output when run:
+
+      attempt 1 failed (429 rate limited), retrying in 0.05s
+      attempt 2 failed (429 rate limited), retrying in 0.22s
+      attempt 3 failed (429 rate limited), retrying in 0.30s
+      primary gave up: circuit open
+    ('fallback', 'answer to: Summarise the overnight 10-K for ACME')
+    primary called 3 times; circuit open: True
+    kept 3 history turns and 12 chunks -> 7,826 tokens
+
+### ⚖️ The trade-off card
+
+**Why this**
+
+Backoff with jitter recovers from blips without causing storms. Breakers and fallbacks contain outages. Budgeting tokens before sending turns "context length exceeded" from a production error into a design decision.
+
+**Where it breaks**
+
+- Retries multiply cost and latency, so cap them inside the request deadline.
+- A fallback model may answer differently, so evaluate it too.
+- Semantic caches can serve a near-match to a different question.
+- Silent truncation hides missing context.
+
+**How you'd know it's getting worse**
+
+- Error rate by class (429 vs 5xx vs timeout).
+- Retry count per request.
+- Breaker open time.
+- Fallback share.
+- p95 time-to-first-token.
+- Tokens per request and share of length-truncated responses.
+- Cost per answer.
+
+### 🎤 Say it in the room
+
+> "Failures: I classify errors and retry only transient ones, 429s, 5xx and timeouts, with exponential backoff and full jitter, honouring Retry-After, within an overall deadline. A circuit breaker stops retry storms during outages, with fallbacks to another model or region, then a cached response. Side-effecting calls carry idempotency keys. Latency: stream tokens, route simple steps to small models, use prompt and semantic caching, parallelise retrieval and tool calls, keep prompts and outputs short. Token limits: count with the real tokenizer and budget system, history, context and output against the window. Trim or summarise history, drop the weakest chunks or map-reduce long documents, and detect truncated outputs. Then monitor error classes, retries, time-to-first-token and tokens per request."
+
+### Follow-ups they'll ask
+
+Why jitter?  
+Without it, all clients that failed together retry together at 1 s, 2 s, 4 s, re-creating the spike. Randomising the wait spreads the load.
+
+How do you handle rate limits proactively?  
+A client-side token-bucket limiter on requests and tokens per minute, queueing with priorities (interactive before batch), and spreading batch work across off-peak hours.
+
+---
+[← Chapter 27](27-deploy.md) · [Contents](../README.md#chapters) · [Chapter 29 →](29-concurrency.md)

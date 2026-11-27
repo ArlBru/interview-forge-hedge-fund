@@ -1,0 +1,219 @@
+[← Chapter 2](02-bias.md) · [Contents](../README.md#chapters) · [Chapter 4 →](04-classical.md)
+
+# Chapter 3 · Why the confidently wrong model stopped learning
+
+*Asked in: AI Eng · Round 1 · Q3 · Core-18 · Q9 · Core-18 · Q10 · Core-18 · Q11*
+
+> What is the difference between cross-entropy loss and mean squared error? What happens if you use MSE for a classification problem?
+
+> What is a neural network, and what do its layers do? What is gradient descent, and how does the learning rate affect training? What is the difference between an epoch, a batch and an iteration?
+
+> **📁 The case file · Chapter 3** · fund stage: **Signal & risk**
+>
+> **The fund's problem:** The neural gap-risk model barely learned from the events it was most confidently wrong about: real gaps scored at 1%.
+>
+> **What this chapter does for Optional Stopping:** Chooses the loss that turns confident misses into the biggest corrections (cross-entropy), Huber for fat-tailed return targets, plus backpropagation and the optimisers that apply them.
+>
+> **In → out:** Position features + gap labels → a model that learns hardest from its costliest errors
+>
+> **Hands on to:** Chapter 4 brings in the quants' classical tools alongside it.
+
+A colleague trained a neural gap-risk model with MSE because "a loss is a loss". It plateaued, and it plateaued worst on exactly the events it got confidently wrong: real gaps scored at p = 0.01. Those were the positions we most needed it to learn from.
+
+![Dostoevsky's gambler and the price of certainty](../art/loss.svg)
+
+> **The muse: Dostoevsky's gambler and the price of certainty.** In Dostoevsky's novella *The Gambler* (1866), written in a rush to pay his own gambling debts, the formidable grandmother arrives at the Roulettenburg casino and puts everything on zero. When zero comes up she is certain the system works, and bets again, and again, ever more confidently, until the fortune is gone. Dostoevsky knew the feeling: the ruin doesn't come from the bets you were unsure of. It comes from the ones you were sure of.
+>
+> **The bridge.** Cross-entropy charges exactly for that. Its penalty, minus log of the probability you gave the truth, is small when you were unsure and wrong, and grows without limit as you become certain and wrong. A gap-risk model that put 1% on a name that then gapped 20% has made the grandmother's bet. Cross-entropy's gradient makes that the biggest lesson in the batch, and MSE's barely notices it.
+
+### The maths
+
+    MSE = (1/n) Σ (yᵢ − pᵢ)²   ·   CE = −(1/n) Σ [yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ)]
+     Both are maximum-likelihood losses, for different worlds. MSE is the negative log-likelihood of a Gaussian, so it suits real-valued targets. Cross-entropy is the negative log-likelihood of a Bernoulli (or categorical) outcome, so it suits labels. Now push the gradient back through a sigmoid, p = σ(z):
+     ∂CE/∂z = p − y      ∂MSE/∂z = 2(p − y) · p(1 − p)
+
+*The extra factor p(1 − p) goes to zero when the model is confident, including when it is confidently wrong.*
+
+With y = 1 and p = 0.001, cross-entropy sends back a gradient of almost −1: a loud correction. MSE sends back about −0.002, which barely registers. MSE through a sigmoid also makes logistic regression's loss *non-convex* in the weights, while cross-entropy keeps it convex. And MSE's penalty is capped at 1 however wrong you are, while cross-entropy (−log p) is unbounded, which is how it punishes confident mistakes. Cross-entropy also equals the label's entropy plus the KL divergence from the truth to your prediction, which ties it back to Shannon's information theory.
+
+> 🎛️ **Interactive figure:** True label y = 1. Slide the predicted probability and compare the two losses.. Open it on the [course site](https://arlbru.github.io/interview-forge-hedge-fund/#loss).
+
+### Neural networks: layers, epochs, batches and the learning rate
+
+A **neural network** is a stack of layers, each a linear transformation followed by a non-linearity: h = σ(Wx + b). The **input layer** takes the position's features. **Hidden layers** learn intermediate representations (combinations like "crowded short AND guidance cut"). The **output layer** turns the last representation into a prediction (a sigmoid for P(gap)). Without the non-linearities, any stack of layers would collapse into a single linear model.
+
+    iterations per epoch = ⌈N / batch size⌉    w ← w − η ∇L_batch
+
+*An **epoch** is one full pass over the training data. A **batch** is the subset of rows used to compute one gradient. An **iteration** is one parameter update. 10,000 events in batches of 256 gives 40 iterations per epoch.*
+
+**The learning rate η** sets the step size. Too small and training crawls (and can stall on plateaus). Too large and each step overshoots the valley, so the loss oscillates or explodes. Batch size interacts with it: small batches give noisy gradients (a mild regulariser), large batches give smooth ones and usually tolerate a larger learning rate. In practice: warm-up then decay, a learning-rate finder sweep, and watching the loss curve.
+
+```python
+# Epochs, batches, iterations, and what the learning rate does to gradient descent
+import math
+import numpy as np
+rng = np.random.default_rng(49)
+X = rng.normal(size=(10_000, 5)); w_true = np.array([2.0, -1.0, 0.5, 0.0, 3.0])
+y = X @ w_true + rng.normal(0, 0.1, 10_000)
+
+def train(lr, batch_size=256, epochs=5):
+    w = np.zeros(5); n = len(y); iters = 0
+    for epoch in range(epochs):                              # epoch = one full pass over the data
+        order = rng.permutation(n)                           # reshuffle every epoch
+        for start in range(0, n, batch_size):                # batch = the rows used for one update
+            idx = order[start:start + batch_size]
+            grad = 2 * X[idx].T @ (X[idx] @ w - y[idx]) / len(idx)
+            w -= lr * grad; iters += 1                       # iteration = one parameter update
+            if not np.isfinite(w).all(): return np.inf, iters
+    return float(np.mean((X @ w - y) ** 2)), iters
+
+print(f"10,000 rows / batch 256 = {math.ceil(10_000 / 256)} iterations per epoch")
+for lr in [0.0005, 0.05, 1.2]:
+    mse, iters = train(lr)
+    verdict = ("diverged: steps overshoot and grow" if not np.isfinite(mse) or mse > 1e3
+               else "too small: still far off" if mse > 1 else "converged")
+    print(f"lr {lr:<6} after 5 epochs ({iters} iterations): MSE {mse:.3g}  -> {verdict}")
+```
+
+📄 [`code/03-loss/c49_training_loop.py`](../code/03-loss/c49_training_loop.py). Output when run:
+
+    10,000 rows / batch 256 = 40 iterations per epoch
+    lr 0.0005 after 5 epochs (200 iterations): MSE 9.42  -> too small: still far off
+    lr 0.05   after 5 epochs (200 iterations): MSE 0.01  -> converged
+    lr 1.2    after 5 epochs (200 iterations): MSE 8.01e+59  -> diverged: steps overshoot and grow
+
+### Backpropagation: the chain rule, run backwards
+
+    ∂L/∂W₁ = ∂L/∂z₂ · ∂z₂/∂a₁ · ∂a₁/∂z₁ · ∂z₁/∂W₁
+
+*A forward pass computes and caches every intermediate value. The backward pass multiplies local derivatives from the loss back to each weight: one sweep gives every gradient, for roughly the cost of a second forward pass.*
+
+That's why the loss choice matters so much: the very first factor, ∂L/∂z, is p − y for cross-entropy, and everything upstream inherits it. Vanishing gradients happen when many small factors multiply (saturated sigmoids, deep plain RNNs). ReLU, residual connections, normalisation and careful initialisation keep them alive. Exploding gradients are tamed with clipping.
+
+```python
+# Backpropagation by hand: a 2-layer network, the chain rule, and a numerical gradient check
+import numpy as np
+rng = np.random.default_rng(42)
+X = rng.normal(size=(64, 3)); y = (X[:, 0] * X[:, 1] > 0).astype(float)    # a non-linear target
+
+W1, b1 = rng.normal(0, 0.5, (3, 8)), np.zeros(8)
+W2, b2 = rng.normal(0, 0.5, (8, 1)), np.zeros(1)
+
+def forward(W1, b1, W2, b2):
+    z1 = X @ W1 + b1; a1 = np.maximum(z1, 0)                  # linear -> ReLU
+    z2 = a1 @ W2 + b2; p = 1 / (1 + np.exp(-z2[:, 0]))         # linear -> sigmoid
+    loss = -np.mean(y * np.log(p + 1e-12) + (1 - y) * np.log(1 - p + 1e-12))
+    return loss, (z1, a1, p)
+
+def backward(cache):
+    z1, a1, p = cache
+    dz2 = (p - y)[:, None] / len(y)                           # ∂L/∂z2 = p − y  (chapter 3)
+    dW2, db2 = a1.T @ dz2, dz2.sum(0)                         # ∂z2/∂W2 = a1
+    da1 = dz2 @ W2.T                                          # send the error back through W2
+    dz1 = da1 * (z1 > 0)                                      # ReLU passes gradient only where z1 > 0
+    return X.T @ dz1, dz1.sum(0), dW2, db2
+
+loss, cache = forward(W1, b1, W2, b2)
+dW1 = backward(cache)[0]
+eps, i, j = 1e-5, 1, 3                                         # check one weight numerically
+Wp, Wm = W1.copy(), W1.copy(); Wp[i, j] += eps; Wm[i, j] -= eps
+numeric = (forward(Wp, b1, W2, b2)[0] - forward(Wm, b1, W2, b2)[0]) / (2 * eps)
+print(f"gradient check  backprop {dW1[i, j]:.6f}  numeric {numeric:.6f}")
+
+for step in range(2001):                                       # gradient descent
+    loss, cache = forward(W1, b1, W2, b2)
+    g = backward(cache)
+    W1, b1, W2, b2 = (w - 0.5 * gw for w, gw in zip((W1, b1, W2, b2), g))
+    if step % 500 == 0:
+        print(f"step {step:4d}  loss {loss:.3f}  train accuracy {np.mean((cache[2] > 0.5) == y):.2f}")
+```
+
+📄 [`code/03-loss/c42_backprop.py`](../code/03-loss/c42_backprop.py). Output when run:
+
+    gradient check  backprop -0.032533  numeric -0.032533
+    step    0  loss 0.667  train accuracy 0.58
+    step  500  loss 0.028  train accuracy 1.00
+    step 1000  loss 0.012  train accuracy 1.00
+    step 1500  loss 0.007  train accuracy 1.00
+    step 2000  loss 0.005  train accuracy 1.00
+
+### Descending the loss: the optimisers
+
+    SGD: θ ← θ − η∇L   Momentum: v ← βv + ∇L, θ ← θ − ηv   Adam: m ← β₁m + (1−β₁)g, s ← β₂s + (1−β₂)g², θ ← θ − η m̂ / (√ŝ + ε)
+
+*Momentum smooths noisy gradients like a ball rolling downhill. Adam also scales each parameter's step by its recent gradient size: the default for deep learning. AdamW decouples weight decay from that scaling.*
+
+The loss decides *where* the valley is. The optimiser decides how you walk down. Pair them with a learning-rate schedule (warm-up, then cosine decay) and gradient clipping for stable Transformer training.
+
+### The code
+
+```python
+# Chapter 3: the gradient each loss sends back to the logit z, when the truth is y = 1
+import numpy as np
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+
+print("   p     CE loss  CE grad   MSE loss  MSE grad")
+for p in [0.001, 0.01, 0.1, 0.5, 0.9, 0.99]:
+    ce_loss, ce_grad = -np.log(p), p - 1                  # dL/dz = p - y
+    mse_loss = (1 - p) ** 2
+    mse_grad = -2 * (1 - p) * p * (1 - p)                 # chain rule through sigmoid
+    print(f"{p:6.3f}  {ce_loss:7.3f}  {ce_grad:7.3f}   {mse_loss:7.3f}  {mse_grad:8.4f}")
+
+# Same model, same start, confidently wrong (z = -6). Train each loss for 50 steps.
+for name in ["cross-entropy", "mse"]:
+    z = -6.0
+    for _ in range(50):
+        p = sigmoid(z)
+        grad = (p - 1) if name == "cross-entropy" else -2 * (1 - p) ** 2 * p
+        z -= 1.0 * grad
+    print(f"{name:>13}: p(y=1) after 50 steps = {sigmoid(z):.3f}")
+```
+
+📄 [`code/03-loss/c03_loss.py`](../code/03-loss/c03_loss.py). Output when run:
+
+       p     CE loss  CE grad   MSE loss  MSE grad
+     0.001    6.908   -0.999     0.998   -0.0020
+     0.010    4.605   -0.990     0.980   -0.0196
+     0.100    2.303   -0.900     0.810   -0.1620
+     0.500    0.693   -0.500     0.250   -0.2500
+     0.900    0.105   -0.100     0.010   -0.0180
+     0.990    0.010   -0.010     0.000   -0.0002
+    cross-entropy: p(y=1) after 50 steps = 0.977
+              mse: p(y=1) after 50 steps = 0.003
+
+### ⚖️ The trade-off card
+
+**Why this**
+
+Cross-entropy is the likelihood of the labels, keeps gradients alive on confident mistakes and is convex for linear models. It's the default for classification.
+
+**Where it breaks**
+
+- Noisy labels: an unbounded loss chases mislabelled points, so use label smoothing or a robust loss.
+- Heavy imbalance: try weighted cross-entropy or focal loss.
+- Computing log(σ(z)) by hand is numerically unstable. Use the fused `BCEWithLogitsLoss`.
+
+**How you'd know it's getting worse**
+
+- Training loss flat while accuracy is poor.
+- Gradient norms collapsing early.
+- Calibration drift on a reliability diagram.
+- NaN losses, which mean an unstable log.
+
+### 🎤 Say it in the room
+
+> "MSE is the Gaussian likelihood, so it's for continuous targets. Cross-entropy is the Bernoulli or categorical likelihood, so it's for labels. The practical killer is the gradient. Through a sigmoid, cross-entropy's gradient with respect to the logit is simply p minus y. MSE's has an extra p times one-minus-p factor, which vanishes when the model is confidently wrong, exactly when you need the biggest correction. MSE also makes logistic regression non-convex and caps the penalty at 1. So with MSE, training is slow and gets stuck. I would still use MSE on probabilities as an evaluation metric: that's the Brier score, a proper scoring rule for calibration."
+
+### Follow-ups they'll ask
+
+Is MSE ever fine for classification?  
+As an evaluation metric (the Brier score), yes. As a training loss it can work with no sigmoid at the end, or in distillation on logits. It's just usually slower and worse.
+
+What about multi-class?  
+Softmax plus categorical cross-entropy, and the gradient is again p − y per class. Use the fused, numerically stable version (log-sum-exp).
+
+Regression with outliers?  
+MSE over-weights them. Huber or MAE are more robust, and quantile loss gives you intervals.
+
+---
+[← Chapter 2](02-bias.md) · [Contents](../README.md#chapters) · [Chapter 4 →](04-classical.md)
