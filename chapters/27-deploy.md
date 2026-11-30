@@ -14,13 +14,17 @@
 
 > **📁 The case file · Chapter 27** · fund stage: **Run & improve**
 >
-> **The fund's problem:** Six weeks after go-live, weekly accuracy fell from 0.89 to 0.65 without anyone touching the model.
+> **The business problem:** Six weeks after launch the model's accuracy fell from 89% to 65%, though nobody had changed it.
 >
-> **What this chapter does for Optional Stopping:** Deploys with FastAPI and Docker, monitors system, data, model and business metrics, and runs a five-step investigation that traces the drop to a vendor sending implied volatility in basis points for one exchange.
+> **What this chapter builds:** A reliable way to launch the model as a service, with monitoring of the system, the incoming data, the model's results and the business outcomes, and a five-step investigation that traced the fall to a data supplier sending a figure in basis points (hundredths of a percent) instead of percent for one stock exchange.
 >
-> **In → out:** A model file → a monitored service, and an accuracy drop → a root cause
+> **Goes in → comes out:** A trained model → a monitored live service; a sudden accuracy drop → its root cause
 >
-> **Hands on to:** Chapter 28 survives the failures that aren't the model's fault.
+> **Why it matters to Optional Stopping:** Problems are spotted and explained quickly, before they turn into bad risk decisions.
+>
+> **Next:** Chapter 28: coping with outages of outside services.
+>
+> **My update for the tech lead, in plain language:** *Accuracy dropped sharply six weeks after launch with no change to the model. Monitoring showed that a data supplier started sending one figure in hundredths of a percent instead of percent for one stock exchange, and the drop was limited to one stock exchange. I fixed the data feed rather than retraining, and added an automatic check on that figure. This is why I want monitoring on the data coming in, not just on the model.*
 
 We shipped the gap-risk model as a FastAPI service in a Docker image. Six weeks later, on a Monday, the weekly accuracy check went from 0.89 to 0.65. Nobody had touched the model. Something upstream had touched the data. The model was innocent, and the monitoring was what proved it.
 

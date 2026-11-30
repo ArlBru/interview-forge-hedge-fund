@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 14** · fund stage: **Read**
 >
-> **The fund's problem:** Research arrives as charts, investor-day slides and satellite images, and text-only models are half-blind.
+> **The business problem:** Research arrives as charts, presentation slides and satellite images, which text-only AI cannot read.
 >
-> **What this chapter does for Optional Stopping:** Uses vision-language models to read charts and check alternative data against the story, with contrastive (CLIP-style) embeddings to search images by meaning.
+> **What this chapter builds:** AI models that understand images and text together, so charts can be read without retyping and image-based data (for example, satellite counts of cars at retail stores) can be checked against what a company says.
 >
-> **In → out:** Charts and images → descriptions, extracted values and searchable vectors
+> **Goes in → comes out:** Charts and images → descriptions and extracted figures
 >
-> **Hands on to:** Chapter 15 cuts all this text into retrievable pieces.
+> **Why it matters to Optional Stopping:** Brings visual research into the same analysis as written research.
+>
+> **Next:** Chapter 15: splitting documents for search.
+>
+> **My update for the tech lead, in plain language:** *I've added a model that reads charts and satellite images alongside the text. It's useful for checking information is consistent, but it can misread numbers, so anything it extracts is marked as 'read from an image' and checked against the text where possible.*
 
 Research arrives as pictures: a broker chart of margins, a slide from an investor day, a satellite image of a retailer's car park. PMs wanted the charts read without retyping and the alternative data checked against the story ("does footfall really look like the guidance?"). Text-only models were half-blind. Multimodal models put images and words in the same space.
 

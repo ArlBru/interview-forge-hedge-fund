@@ -12,13 +12,17 @@
 
 > **📁 The case file · Chapter 19** · fund stage: **Investigate**
 >
-> **The fund's problem:** Risk and legal want every threshold in every ISDA and term sheet extracted, with evidence, and answerable at scale.
+> **The business problem:** The risk and legal teams want every key term in every derivatives agreement and term sheet extracted, with evidence, and searchable across the whole library.
 >
-> **What this chapter does for Optional Stopping:** Builds the document-intelligence platform: schema-first extraction with a quote and page for every field, validation, SQL for structured questions, hybrid search for open ones, and access control, audit and retention.
+> **What this chapter builds:** A document platform that extracts key terms (the counterparty, the loss level that lets the bank end the contract, the time allowed to fix it) together with the exact quote and page they came from, checks them automatically, sends anything doubtful to a person, and logs every question and answer.
 >
-> **In → out:** A library of agreements → a queryable, cited, auditable database of terms
+> **Goes in → comes out:** The library of agreements → a searchable database of terms, each with its source
 >
-> **Hands on to:** Chapter 20 defends it against poisoned inputs.
+> **Why it matters to Optional Stopping:** Every figure in a risk report can be traced back to the page it came from.
+>
+> **Next:** Chapter 20: protecting it from planted instructions.
+>
+> **My update for the tech lead, in plain language:** *The platform now extracts the bank, the loss level that lets it end the contract, and the time allowed to fix it with the exact quote and page for each figure, checks them automatically and sends doubtful ones to a person. That makes every figure auditable. The trade-off is that some extractions wait for a human, which I think is right for anything that feeds a risk or payment decision.*
 
 Compliance gave us the acceptance test: "Every number the system gives me, I want to click and see the exact place on the exact page it came from." That one sentence shapes the whole design. Provenance isn't a feature added at the end. It's a field carried from parse to answer.
 

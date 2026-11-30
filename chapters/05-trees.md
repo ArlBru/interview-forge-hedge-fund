@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 5** · fund stage: **Signal & risk**
 >
-> **The fund's problem:** The gap-risk model must work on tabular data (short interest, implied volatility, analyst dispersion, crowding across pods) and the team has to choose a model.
+> **The business problem:** The team must choose the main model that will score every holding ahead of each company's results announcement.
 >
-> **What this chapter does for Optional Stopping:** Compares random forest, XGBoost and LightGBM on data shaped like the fund's and explains each one's behaviour, plus which features actually matter.
+> **What this chapter builds:** A side-by-side comparison of the three leading methods for spreadsheet-style data, and an explanation of which factors drive the scores (for example, how many investors are betting against the stock, or how much the market expects it to move).
 >
-> **In → out:** The risk table → the model that ranks every position by gap risk before earnings
+> **Goes in → comes out:** The risk table → a model that ranks every holding by its chance of a sudden large fall
 >
-> **Hands on to:** Chapter 6 measures it honestly, given that violent gaps are rare.
+> **Why it matters to Optional Stopping:** This model is the heart of the system: it decides where the risk desk spends its limited time.
+>
+> **Next:** Chapter 6: measuring it fairly.
+>
+> **My update for the tech lead, in plain language:** *I compared the three standard methods for this kind of table data and picked the one that scored best on later data, not just training data. I chose it over a neural network because it's more accurate on this sort of data and much cheaper to run. The main risk is that it gets out of date, so it needs regular retraining.*
 
 Gap-risk data is tabular: short interest, implied volatility, analyst dispersion, earnings history, crowding across pods. On tabular data, tree ensembles still beat deep learning more often than not. So we held a bake-off, and the interesting part wasn't who won. It was *why* each one behaves as it does.
 
@@ -98,9 +102,9 @@ print(f"leaf weight w* = {-G / (H + 1.0):.3f}  (added to the log-odds of these r
 
 📄 [`code/05-trees/c04_trees.py`](../code/05-trees/c04_trees.py). Output when run:
 
-    RandomForest: PR-AUC 0.773   fit 103.4s
-         XGBoost: PR-AUC 0.805   fit   2.6s
-        LightGBM: PR-AUC 0.813   fit   3.5s
+    RandomForest: PR-AUC 0.773   fit 126.8s
+         XGBoost: PR-AUC 0.805   fit   3.4s
+        LightGBM: PR-AUC 0.813   fit   4.6s
     leaf weight w* = 0.559  (added to the log-odds of these rows)
 
 100,000 synthetic rows with 3% positives, on a two-core machine. Your numbers will differ. The pattern is the point: boosting beat bagging on PR-AUC, and was far faster here.

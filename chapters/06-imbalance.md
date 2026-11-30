@@ -16,13 +16,17 @@
 
 > **📁 The case file · Chapter 6** · fund stage: **Signal & risk**
 >
-> **The fund's problem:** Only about 1 earnings event in 70 produces a 15% gap against the position, so a model that flags nothing looks 98.5% 'accurate'.
+> **The business problem:** Only about 1 results announcement in 70 causes an overnight fall of 15% or more, so a model that never warns looks 98.5% "accurate" and is useless.
 >
-> **What this chapter does for Optional Stopping:** Measures the model in the terms the risk desk lives by: of the positions we flag, how many really gap (precision), how many gaps we catch (recall), and precision at their 200-a-month hedging capacity.
+> **What this chapter builds:** Measures that match how the risk desk works: of the holdings we flag, how many really fall sharply; of all the sharp falls, how many we caught; and how well the 200 positions a month the desk can protect or reduce are chosen.
 >
-> **In → out:** Model scores → a flagging threshold the risk desk can act on
+> **Goes in → comes out:** Model scores → a cut-off point that fits the desk's capacity
 >
-> **Hands on to:** Chapter 7 proves that a new model, or a new strategy, is genuinely better before it replaces the old one.
+> **Why it matters to Optional Stopping:** The desk's protection budget goes to the positions most likely to fall, not to false alarms.
+>
+> **Next:** Chapter 7: proving a new model or strategy is better before switching.
+>
+> **My update for the tech lead, in plain language:** *Because only about 1 results announcement in 70 matters, 'accuracy' is meaningless here, so I've stopped reporting it. I now report how many of the 200 positions a month we flag turn out to be real, and how many real cases we miss. I set the cut-off to fit the risk desk's capacity; if their capacity changes, the cut-off should change with it.*
 
 The first dashboard proudly said 98.5% accuracy. The model predicted "no gap" for every position. With 1.5% positives, doing nothing scores 98.5%. Accuracy rewards you for agreeing with the majority, and on rare events the majority is the uninteresting class.
 

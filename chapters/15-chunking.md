@@ -14,13 +14,17 @@
 
 > **📁 The case file · Chapter 15** · fund stage: **Read**
 >
-> **The fund's problem:** A termination condition split across two chunks led the assistant to tell a PM the swaps could be pulled at once.
+> **The business problem:** A legal condition was split across two pieces of text, so the assistant read only half of it and told a portfolio manager the bank could end the contracts immediately.
 >
-> **What this chapter does for Optional Stopping:** Chunks on structure with overlap and breadcrumbs, and retrieves with a hybrid of dense embeddings and BM25 fused by rank, so tickers, CUSIPs and section numbers are found as reliably as paraphrases.
+> **What this chapter builds:** Rules for splitting documents into searchable passages along natural boundaries (sections and clauses), and a search that combines matching by meaning with exact matching of company tickers, security codes and section numbers.
 >
-> **In → out:** Parsed documents → self-contained chunks and a hybrid index
+> **Goes in → comes out:** Read documents → searchable passages that each make sense on their own
 >
-> **Hands on to:** Chapter 16 chooses the embedding model and the vector store behind it.
+> **Why it matters to Optional Stopping:** Most answer-quality problems start here; getting it right avoids answers based on half a clause.
+>
+> **Next:** Chapter 16: choosing the search technology.
+>
+> **My update for the tech lead, in plain language:** *A wrong answer came from a condition being cut in half when we split the documents. I now split along section and clause boundaries and combine two kinds of search, one by meaning and one by exact reference numbers. I tested the settings on a set of questions with known answers rather than picking them by convention.*
 
 Our first chunker cut every 1,000 characters. One chunk ended with "The counterparty may terminate all transactions" and the next began "only if the NAV decline is not cured within 3 business days". The retriever found the first half, and the LLM confidently told a PM the swaps could be pulled at once. Chunk boundaries are meaning boundaries, so choose them on purpose.
 

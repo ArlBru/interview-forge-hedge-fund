@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 16** · fund stage: **Read**
 >
-> **The fund's problem:** Procurement wants 'the best vector database' and compliance wants research kept behind information barriers.
+> **The business problem:** Procurement wants to buy "the best" search database, and compliance requires research to stay behind information barriers (rules that stop sensitive information reaching people who must not see it).
 >
-> **What this chapter does for Optional Stopping:** Chooses the embedding model by measuring it on the fund's own queries, and the store by filtering, scale, deletes and operations, with access control enforced before retrieval, never after.
+> **What this chapter builds:** Criteria for choosing the model that turns text into searchable numbers and the database that stores them, tested on the fund's own questions, with each user's access rights applied before any results are returned.
 >
-> **In → out:** Chunks → a governed index that respects information barriers
+> **Goes in → comes out:** Passages → a search index that respects who may see what
 >
-> **Hands on to:** Chapter 17 decides how many results each answer needs.
+> **Why it matters to Optional Stopping:** Avoids an expensive purchase that doesn't fit, and keeps the fund compliant with its information barriers.
+>
+> **Next:** Chapter 17: how many passages to use per answer.
+>
+> **My update for the tech lead, in plain language:** *I've tested the search options on our own questions rather than relying on public rankings, and chosen the one that performs best at a cost we can run. Access rights are applied before results are returned, so nobody sees documents they're not entitled to. I'd like security to review that part before launch.*
 
 Procurement wanted a name: "Which is the best vector database?" The honest answer was "best for what?" An enterprise choice is mostly about constraints: data residency, permissions, existing platforms, operations staff. Benchmark scores come second.
 

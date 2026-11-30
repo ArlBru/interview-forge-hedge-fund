@@ -12,13 +12,17 @@
 
 > **📁 The case file · Finale** · fund stage: **Run & improve**
 >
-> **The fund's problem:** 'Walk me through a project.' You have two minutes and a probing interviewer.
+> **The business problem:** "Walk me through a project." You have two minutes and an interviewer who will ask follow-up questions.
 >
-> **What this chapter does for Optional Stopping:** Turns the gap-risk model and the research assistant into a structured project story, with the trade-offs, the failure and the measured result, plus the behavioural answers.
+> **What this chapter builds:** The whole system turned into a clear project story: the risk model and the research assistant, the decisions, the trade-offs, what went wrong, and the measured result, plus answers to the usual behavioural questions.
 >
-> **In → out:** Everything you built → a story that gets you hired
+> **Goes in → comes out:** Everything you built → a two-minute story you can defend under questioning
 >
-> **Hands on to:** Your interview.
+> **Why it matters to Optional Stopping:** This is the answer that most often decides the interview.
+>
+> **Next:** Your interview.
+>
+> **My update for the tech lead, in plain language:** *This is the whole project as I'd present it in two minutes: the problem, my key decisions and their trade-offs, what went wrong and how we caught it, and the measured result.*
 
 You've just built one. Every chapter was a section of this answer. Swap in your real project and your measured numbers, and keep the skeleton: interviewers score structure, ownership ("I chose… because…") and honesty about what broke.
 

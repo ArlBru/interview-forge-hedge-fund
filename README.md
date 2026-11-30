@@ -30,31 +30,31 @@ The [interactive site](docs/index.html) adds 9 live figures (bias–variance, lo
 
 ## The fund's problem, and where each chapter fits
 
-Optional Stopping Capital runs twenty-odd portfolio-manager pods on one balance sheet. It has a million historical earnings events, forty thousand new ones a year, and a risk desk that can hedge or cut only 200 positions a month, while roughly one earnings event in seventy produces a violent overnight gap against the position. The fund is named after Doob's optional stopping theorem: you can't turn a fair game into a winning one just by choosing when to stop. Every chapter opens with a **📁 case file**: the fund's problem at that point, what the chapter does for Optional Stopping, its input → output, and what it hands to the next chapter.
+Optional Stopping Capital is a fictional investment fund with about twenty teams, each run by a portfolio manager, sharing one risk desk. Roughly one company results announcement in seventy makes a holding fall 15% or more overnight, and the risk desk only has capacity to protect or reduce 200 positions a month. The course builds a system that warns the desk which holdings are most at risk, answers questions from company reports and legal agreements with references, and keeps a person in charge of every large trade. The fund is named after Doob's optional stopping theorem, which says you can't turn a fair game into a winning one just by choosing when to stop playing. Every chapter opens with a **📁 case file** in plain English: the business problem, what the chapter builds, what goes in and comes out, why it matters to the fund, and the update an AI engineer would give their tech lead, in plain language.
 
-| Stage | What happens | Chapters |
+| Stage | What happens, in plain English | Chapters |
 |---|---|---|
-| **Ingest** | market data, positions and filings arrive | [Prelude](chapters/00-prelude.md), [Ch. 1](chapters/01-pipeline.md) |
-| **Signal & risk** | score the book: which positions could gap? | [Ch. 2](chapters/02-bias.md), [Ch. 3](chapters/03-loss.md), [Ch. 4](chapters/04-classical.md), [Ch. 5](chapters/05-trees.md), [Ch. 6](chapters/06-imbalance.md), [Ch. 7](chapters/07-experiments.md), [Ch. 8](chapters/08-fraud.md) |
-| **Read** | understand the filings, research and legal documents | [Ch. 9](chapters/09-transformers.md), [Ch. 10](chapters/10-bert.md), [Ch. 11](chapters/11-llm.md), [Ch. 12](chapters/12-rag.md), [Ch. 13](chapters/13-pdfs.md), [Ch. 14](chapters/14-multimodal.md), [Ch. 15](chapters/15-chunking.md), [Ch. 16](chapters/16-embeddings.md), [Ch. 17](chapters/17-topk.md) |
-| **Investigate** | find similar episodes, extract evidence, guard the walls | [Ch. 18](chapters/18-search.md), [Ch. 19](chapters/19-docintel.md), [Ch. 20](chapters/20-guardrails.md), [Ch. 21](chapters/21-degradation.md) |
-| **Decide & trade** | hedge, cut or trade, with a human where it matters | [Ch. 22](chapters/22-rl.md), [Ch. 23](chapters/23-posttraining.md), [Ch. 24](chapters/24-agents.md), [Ch. 25](chapters/25-memory.md) |
-| **Run & improve** | keep it fast, safe, cheap and accurate in production | [Ch. 26](chapters/26-production.md), [Ch. 27](chapters/27-deploy.md), [Ch. 28](chapters/28-resilience.md), [Ch. 29](chapters/29-concurrency.md) |
+| **Ingest** | Market prices, positions and company filings come in | [Prelude](chapters/00-prelude.md) choose the right technique<br>[Ch. 1](chapters/01-pipeline.md) trusted, repeatable data |
+| **Signal & risk** | Spot which holdings could suffer a sudden large loss | [Ch. 2](chapters/02-bias.md) works on new periods<br>[Ch. 3](chapters/03-loss.md) learn from costly mistakes<br>[Ch. 4](chapters/04-classical.md) exposures and loss estimates<br>[Ch. 5](chapters/05-trees.md) the risk-scoring model<br>[Ch. 6](chapters/06-imbalance.md) flag what the desk can act on<br>[Ch. 7](chapters/07-experiments.md) prove it before switching<br>[Ch. 8](chapters/08-fraud.md) catch market manipulation |
+| **Read** | Understand company reports, research and legal contracts | [Ch. 9](chapters/09-transformers.md) read the results calls<br>[Ch. 10](chapters/10-bert.md) right tool for each text job<br>[Ch. 11](chapters/11-llm.md) predictable cost and answers<br>[Ch. 12](chapters/12-rag.md) Answers with references<br>[Ch. 13](chapters/13-pdfs.md) read pdfs correctly<br>[Ch. 14](chapters/14-multimodal.md) read charts and images<br>[Ch. 15](chapters/15-chunking.md) searchable passages<br>[Ch. 16](chapters/16-embeddings.md) secure document search<br>[Ch. 17](chapters/17-topk.md) right amount of evidence |
+| **Investigate** | Compare with past events, pull out key facts, protect confidential information | [Ch. 18](chapters/18-search.md) similar past situations<br>[Ch. 19](chapters/19-docintel.md) terms traceable to source<br>[Ch. 20](chapters/20-guardrails.md) block planted instructions<br>[Ch. 21](chapters/21-degradation.md) keep answers accurate |
+| **Decide & trade** | Reduce risk or trade, with a person approving large orders | [Ch. 22](chapters/22-rl.md) sell without moving the price<br>[Ch. 23](chapters/23-posttraining.md) follow fund procedure<br>[Ch. 24](chapters/24-agents.md) Assistant with human approval<br>[Ch. 25](chapters/25-memory.md) remember the conversation |
+| **Run & improve** | Keep the system reliable, secure and affordable once it is live | [Ch. 26](chapters/26-production.md) fast and affordable at the open<br>[Ch. 27](chapters/27-deploy.md) launch and monitor<br>[Ch. 28](chapters/28-resilience.md) survive provider outages<br>[Ch. 29](chapters/29-concurrency.md) overnight work done on time |
 
-### Same concept, two businesses
+### Same ideas, two businesses
 
-| Concept | Insurance edition (Bernoulli Re) | Hedge-fund edition (Optional Stopping) |
+| What the system does | Insurance edition (Bernoulli Re) | Hedge-fund edition (Optional Stopping) |
 |---|---|---|
-| Rare-event model | Claims leakage, 1 in 70 | Earnings-day gap ≥15%, 1 in 70 |
-| Capacity metric | Investigators review 200 claims/month | Risk desk hedges 200 positions/month |
-| Leakage trap | Same policyholder on both sides of a split | Look-ahead, survivorship, restated fundamentals |
-| Significance | Corrected t-test, McNemar | Plus Sharpe-ratio standard error and deflation |
-| Adversaries | Organised claims fraud | Market abuse: spoofing, layering, insider trading |
-| RAG corpus | Policy wordings, bordereaux | 10-Ks, broker research, ISDA schedules, PB statements |
-| Prompt injection | Forged loss-adjuster report | Planted press release on a news feed |
-| Reinforcement learning | Pay, query or refer | Optimal execution: impact vs timing risk |
-| Human in the loop | Claims above £50,000 | Orders above $5m notional, plus compliance checks |
-| The production bug | Hours sent instead of days | Implied vol sent in basis points instead of percent |
+| Spots the rare, costly case | About 1 claim in 70 involves overpayment, a mistake or fraud | About 1 results announcement in 70 makes a holding fall 15% or more overnight |
+| Works within a team's capacity | Investigators can review 200 claims a month | The risk desk can protect or reduce 200 positions a month |
+| Avoids results that look better than reality | The same customer must not appear in both the training and the test data | Only use information available on the day, and include companies that later failed |
+| Proves an improvement is real | Statistical tests comparing two models on the same claims | The same tests, plus discounting a strategy's past returns for how many versions were tried |
+| Keeps up with people trying to beat it | Organised fraud rings changing their behaviour | Traders manipulating prices and working around alert rules |
+| Answers questions from documents, with references | Policy wordings and claims reports | Company reports, research and legal agreements with banks |
+| Blocks instructions hidden in documents | A forged adjuster's report telling the AI to approve a claim | A fake press release telling the AI to buy a stock |
+| Learns which action works best | Pay, ask for more information or refer a claim | How much of a large position to sell at each moment |
+| Keeps a person in charge | Claims over £50,000 need an adjuster's approval | Orders over $5 million need the portfolio manager's and risk desk's approval |
+| The live problem it caught | A supplier system started sending hours instead of days | A data supplier started sending a figure in hundredths of a percent instead of percent |
 
 Part V (Chapters 30–33) and the finale turn the finished system into interview practice and your project story.
 

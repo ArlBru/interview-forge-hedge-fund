@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 28** · fund stage: **Run & improve**
 >
-> **The fund's problem:** During earnings season the LLM provider rate-limited the fund at the open, and instant retries turned a blip into a twenty-minute outage.
+> **The business problem:** When markets opened during results season, the external AI provider started refusing requests, and instant automatic retries made the outage last twenty minutes.
 >
-> **What this chapter does for Optional Stopping:** Classifies errors, retries with backoff and jitter, adds circuit breakers and fallbacks, idempotency keys on anything that sends an order, and token budgets so long filings don't overflow the window.
+> **What this chapter builds:** Standard protections: wait progressively longer between retries, stop sending requests while the provider is down, switch to a backup model or a saved answer, and make sure a repeated request can never send an order twice.
 >
-> **In → out:** A fragile dependency → a service that degrades gracefully
+> **Goes in → comes out:** A dependency that sometimes fails → a service that keeps working in a reduced form
 >
-> **Hands on to:** Chapter 29 makes the overnight pipeline fast.
+> **Why it matters to Optional Stopping:** An outside provider's outage doesn't become the fund's outage.
+>
+> **Next:** Chapter 29: speeding up the overnight processing.
+>
+> **My update for the tech lead, in plain language:** *When the outside AI provider failed at the US market open, our automatic retries made it worse. I've changed it to wait longer between retries, pause completely during an outage, fall back to a backup, and never repeat an action in the order system twice. We now degrade gracefully instead of failing outright.*
 
 Earnings season, 9:31 a.m. New York. The LLM provider started returning HTTP 429 (rate limited), the research assistant retried instantly, every replica did the same, and the retry storm kept the provider down for twenty minutes, right when PMs needed the overnight filings summarised. The model was fine. The *plumbing* around it wasn't. A GenAI app is a distributed system with a slow, expensive, sometimes-unavailable dependency at its heart. Design for it.
 

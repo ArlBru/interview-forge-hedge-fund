@@ -14,13 +14,17 @@
 
 > **📁 The case file · Chapter 12** · fund stage: **Read**
 >
-> **The fund's problem:** A PM asks whether a counterparty can terminate the fund's swaps if NAV falls 25% in a month, and the answer is buried in a 90-page ISDA schedule.
+> **The business problem:** A portfolio manager asks: "Can the bank end our derivative contracts if the fund loses 25% in a month?" The answer is buried in a 90-page legal agreement, and an AI model answering from memory can sound confident and be wrong.
 >
-> **What this chapter does for Optional Stopping:** Builds retrieval-augmented generation over filings, research and legal agreements: find the right passages first, answer only from them, cite every sentence and abstain when the evidence isn't there.
+> **What this chapter builds:** A question-answering assistant that first finds the relevant pages of the fund's own documents (company reports, research, legal agreements), then answers using only those pages, quotes its sources, and says "not found" when the documents don't contain the answer.
 >
-> **In → out:** A question + the document library → a cited answer, or an honest 'not found'
+> **Goes in → comes out:** A question plus the document library → an answer with references, or an honest "not found"
 >
-> **Hands on to:** Chapter 13 makes sure the documents are read correctly in the first place.
+> **Why it matters to Optional Stopping:** Answers can be checked against the source, which matters for legal and risk decisions.
+>
+> **Next:** Chapter 13: reading PDF documents correctly.
+>
+> **My update for the tech lead, in plain language:** *The assistant now answers only from our own company reports, broker research and legal agreements with banks, quotes the page it used, and says 'not found' when the answer isn't there. I chose this over retraining a model on our documents because the documents change and retraining wouldn't keep up, and because quotes make every answer checkable. The risk is answers that look sourced but aren't, so I check that each quote really appears on the page cited.*
 
 A PM asked: "Can the counterparty terminate our swaps if our NAV falls 25% in a month?" The answer sits in a 90-page ISDA schedule. An LLM on its own will answer fluently and possibly wrongly. Retrieval-augmented generation (Lewis et al., 2020) turns a closed-book exam into an open-book one. Find the right pages first, then answer only from them, and show your working.
 

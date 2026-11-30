@@ -12,13 +12,17 @@
 
 > **📁 The case file · Chapter 4** · fund stage: **Signal & risk**
 >
-> **The fund's problem:** The quant researchers already explain returns with factor regressions and want to know where ML adds value, and the new embeddings are too big to store cheaply.
+> **The business problem:** The quant team already explains returns with established statistical models and wants to know where machine learning adds anything.
 >
-> **What this chapter does for Optional Stopping:** Puts classical tools to work on markets: factor and ridge regressions for returns, quantile regression for value-at-risk, nearest neighbours for 'companies like this', SVMs for sorting headlines, PCA to find the market factor and shrink embeddings 20×.
+> **What this chapter builds:** Uses those established methods where they work best: measuring how much of a stock's return comes from the overall market, its sector or its style; estimating the worst likely daily loss (value-at-risk); finding similar companies; and shrinking large data files so they're cheaper to store.
 >
-> **In → out:** Returns, fundamentals and text → factor exposures, VaR estimates, similar names, compressed vectors
+> **Goes in → comes out:** Prices and company data → market exposures, loss estimates, similar companies, smaller files
 >
-> **Hands on to:** Chapter 5 runs the bake-off that picks the production model.
+> **Why it matters to Optional Stopping:** Simple, explainable methods are often good enough and are easier to defend to the risk committee.
+>
+> **Next:** Chapter 5: choosing the main model.
+>
+> **My update for the tech lead, in plain language:** *Before using anything complex, I tested the simple, well-established methods. They're good enough for several jobs and much easier to explain to the chief risk officer and to regulators, so I'm keeping them there. Where they fall short, the next chapter's model takes over.*
 
 Before the boosted trees won the bake-off, the fund's quant researchers showed us their own toolbox: factor regressions explained returns, quantile regression estimated value-at-risk, a nearest-neighbour lookup found "companies like this one", a linear SVM sorted news headlines, and PCA on daily returns pulled out the market factor (and later shrank our 1,024-dimension embeddings before anyone paid for a bigger vector database). These tools are old. That's why they're still asked about.
 

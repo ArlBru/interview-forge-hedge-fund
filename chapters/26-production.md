@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 26** · fund stage: **Run & improve**
 >
-> **The fund's problem:** At the US open the pre-trade risk check gets 2,000 requests a second with a 100 ms budget, and the LLM bill is climbing.
+> **The business problem:** When US markets open, the risk check on every order receives 2,000 requests a second and must answer within a tenth of a second, while the AI bill keeps rising.
 >
-> **What this chapter does for Optional Stopping:** Profiles end to end, then applies batching, caching, quantisation, distillation and model routing (small model first, frontier model when needed), validated on replayed traffic.
+> **What this chapter builds:** Measures where the time goes, then speeds things up and cuts cost: grouping requests, reusing recent answers, using smaller and cheaper models where they're good enough, and sending only hard questions to the most expensive model.
 >
-> **In → out:** A slow, expensive service → one that meets p99 at the open within budget
+> **Goes in → comes out:** A slow, expensive service → one that meets its speed target within budget
 >
-> **Hands on to:** Chapter 27 ships it and watches it.
+> **Why it matters to Optional Stopping:** Orders aren't delayed at the busiest moment of the day, and running costs stay under control.
+>
+> **Next:** Chapter 27: launching and monitoring the model.
+>
+> **My update for the tech lead, in plain language:** *At the US market open the system has to answer 2,000 requests a second, each within a tenth of a second. I measured where the time actually went before changing anything, then added caching, grouping of requests and a cheaper model for easy questions. Costs and response times are both within target now; the risk is a bigger peak than we've planned for, so I've kept spare capacity.*
 
 The pre-trade risk check calls our models on every order the pods send. In the first minutes after the US open that's 2,000 requests a second, with a 100 ms budget at p99, because a slow risk check is a missed price. First rule: *measure before you optimise*. Profile end to end, because the model is often not the slow part. Feature fetching and network hops usually are.
 
@@ -94,10 +98,10 @@ print(f"concurrency needed: {lam * w:.0f} requests in flight")
 📄 [`code/26-production/c10_production.py`](../code/26-production/c10_production.py). Output when run:
 
     memory 1.05 MB -> 0.26 MB, max output error 0.0404
-    batch   1:  0.012 ms/batch      80,307 items/s
-    batch   8:  0.085 ms/batch      94,114 items/s
-    batch  64:  0.286 ms/batch     223,885 items/s
-    batch 256:  0.983 ms/batch     260,300 items/s
+    batch   1:  0.014 ms/batch      69,442 items/s
+    batch   8:  0.121 ms/batch      66,220 items/s
+    batch  64:  0.450 ms/batch     142,262 items/s
+    batch 256:  1.530 ms/batch     167,282 items/s
     concurrency needed: 50 requests in flight
 
 ### Cutting LLM cost by 70% without losing quality

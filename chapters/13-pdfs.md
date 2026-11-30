@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 13** · fund stage: **Read**
 >
-> **The fund's problem:** Prime-broker statements, trade confirms and 10-K tables arrive as PDFs whose tables span pages and whose charts are pixels.
+> **The business problem:** Broker statements, trade confirmations and company reports arrive as PDFs, with tables spread across pages and charts saved as pictures.
 >
-> **What this chapter does for Optional Stopping:** Parses them properly: layout-aware extraction, tables stitched across pages and stored three ways, repeated headers stripped, charts captioned and flagged as derived, scans sent to OCR.
+> **What this chapter builds:** A document-reading step that keeps tables intact across pages, removes repeated headers and footers, reads scanned pages, and records the page number of everything it extracts.
 >
-> **In → out:** PDFs → typed text, table and figure blocks with page numbers
+> **Goes in → comes out:** PDF files → clean text and tables, each with its page number
 >
-> **Hands on to:** Chapter 14 reads the documents that are pictures.
+> **Why it matters to Optional Stopping:** If documents are read wrongly at the start, every answer built on them is wrong.
+>
+> **Next:** Chapter 14: reading charts and images.
+>
+> **My update for the tech lead, in plain language:** *Most bad answers traced back to the documents being read badly in the first place, so I've fixed the reading step: tables stay intact across pages, repeated headers are removed and every piece keeps its page number. I'll monitor how well each new document type is read, because a new layout from a supplier is the most common way this breaks.*
 
 The prime broker's monthly statement was a 40-page PDF. The positions table ran across nine pages, the running header "CONFIDENTIAL" appeared 40 times, and a chart of exposure by sector existed only as pixels. Naive text extraction produced soup: rows separated from their column names, and the header showing up as the most "relevant" sentence in the corpus.
 

@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 7** · fund stage: **Signal & risk**
 >
-> **The fund's problem:** LightGBM beat logistic regression by a hair on one split, and a PM's new signal shows a backtested Sharpe of 1.8. The CRO asks: is either real, or luck?
+> **The business problem:** A new model beat the old one by a small margin in one test, and a portfolio manager's new strategy shows excellent past results. The chief risk officer asks whether either is real or luck.
 >
-> **What this chapter does for Optional Stopping:** Designs the comparison: same data, same folds, a corrected significance test, the standard error of a Sharpe ratio and a deflated Sharpe for the number of trials, then a shadow or paper-trading period before switching.
+> **What this chapter builds:** A fair testing procedure: both models are tested on exactly the same data; the result is checked with a statistical test that measures how likely it is to be chance; the past performance of a strategy is discounted for how many versions were tried before this one; and the new approach runs on paper before real money is used.
 >
-> **In → out:** Two candidate models or strategies → a defensible decision to ship one
+> **Goes in → comes out:** Two candidate models or strategies → an evidence-based decision on which one to use
 >
-> **Hands on to:** Chapter 8 faces the adversaries: people trying to abuse the market.
+> **Why it matters to Optional Stopping:** Capital and trust go to ideas that are proven, not to ones that looked good by chance.
+>
+> **Next:** Chapter 8: people trying to manipulate the market.
+>
+> **My update for the tech lead, in plain language:** *The new model's lead over the old one was small, so I ran a fair, repeated test on identical data before recommending it. I'll only recommend switching when the gain is bigger than what chance alone would produce, and after a trial running alongside the old model. That costs a few weeks, but it avoids switching on a fluke.*
 
 LightGBM beat logistic regression by 0.004 PR-AUC on one split. The CRO asked the only question that matters: "Is that real?" In 1935 Ronald Fisher designed an experiment to test a lady who said she could tell whether milk was poured into the cup before the tea. The logic hasn't changed: decide the test before you look, and ask how surprising the result would be if nothing were going on.
 

@@ -14,13 +14,17 @@
 
 > **📁 The case file · Chapter 30** · fund stage: **Run & improve**
 >
-> **The fund's problem:** The interviewers want to see you code, and quant firms love an order book.
+> **The business problem:** Interviewers want to see you write correct, efficient code under time pressure, and trading firms often use an order book as the example.
 >
-> **What this chapter does for Optional Stopping:** Drills the data structures and algorithms the fund's systems actually use: order books, heaps for top-k tickers, sliding windows, LRU price caches, graphs and union-find for linked accounts.
+> **What this chapter builds:** Practice with the standard coding techniques interviewers expect, each tied to a real task in the fund's systems, such as keeping track of buy and sell orders at each price.
 >
-> **In → out:** A problem statement → correct, efficient code you can explain
+> **Goes in → comes out:** A coding question → working code you can explain
 >
-> **Hands on to:** Chapter 31 drills the ML building blocks.
+> **Why it matters to Optional Stopping:** This is how technical interviews test basic engineering skill.
+>
+> **Next:** Chapter 31: writing the core methods from scratch.
+>
+> **My update for the tech lead, in plain language:** *Interview practice only: standard coding techniques, each tied to a real task in our system.*
 
 The interviewer cares less about the answer than about how you get there. Use the same six steps every time: **clarify** (inputs, duplicates, empty cases), **examples** (including edge cases), **brute force** stated out loud with its complexity, **optimise** (what's repeated? what can a hash map, heap or two pointers remove?), **code** cleanly, and **test** by walking an example through and stating time and space.
 
@@ -306,7 +310,7 @@ print(clean[["ticker", "ret_pct", "ret_pct_missing", "ret_outlier"]].to_string(i
 
 📄 [`code/30-dsa/c48_python_basics.py`](../code/30-dsa/c48_python_basics.py). Output when run:
 
-    membership: list 6.96 ms vs set 2.2 µs | unique sectors ['energy', 'tech']
+    membership: list 13.29 ms vs set 2.0 µs | unique sectors ['energy', 'tech']
     lists can't be dict keys: unhashable type: 'list'
     numpy dtype: float64 | pandas dtypes: {'ticker': 'str', 'close': 'float64', 'sector': 'str'}
     pandas sits on numpy: ndarray
@@ -356,7 +360,7 @@ print("streamed total notional matches:", np.isclose(sum(b.notional.sum() for b 
 
 📄 [`code/30-dsa/c43_python.py`](../code/30-dsa/c43_python.py). Output when run:
 
-    loop 20 ms vs vectorised 2.6 ms  (same result: True)
+    loop 24 ms vs vectorised 3.3 ms  (same result: True)
        pod  trades   notional
     credit   50323 91569357.0
     equity   49621 89074597.0

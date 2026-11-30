@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 1** · fund stage: **Ingest**
 >
-> **The fund's problem:** Twenty-five years of prices and fundamentals, re-extracted from a database that restates history overnight, gave two quants two different answers.
+> **The business problem:** Two quantitative analysts ran the same study on the same market data and got different answers, because the database had quietly changed overnight.
 >
-> **What this chapter does for Optional Stopping:** Builds the research data pipeline: frozen point-in-time snapshots, a universe that keeps delisted companies, time splits with an embargo so overlapping windows can't leak, and features computed only from what was known on the day.
+> **What this chapter builds:** A controlled data process: each dataset is saved as a fixed, dated copy; it includes companies that later went bust or were delisted, not just today's survivors; and only information that was actually available on each date is used, never figures that were corrected later.
 >
-> **In → out:** Raw prices, fundamentals, positions and corporate actions → a reproducible, look-ahead-free training set
+> **Goes in → comes out:** Raw prices, company figures and positions → one trusted, repeatable dataset
 >
-> **Hands on to:** Chapter 2 trains the first gap-risk model on it.
+> **Why it matters to Optional Stopping:** Back-tests can be repeated and audited, and they don't look better than reality by using hindsight.
+>
+> **Next:** Chapter 2: the first model.
+>
+> **My update for the tech lead, in plain language:** *I've fixed the data so every result can be reproduced: each dataset is saved as a dated copy, and the company is kept on one side of the train/test split only. I chose this over working from the live database because the live data changes overnight and made our two earlier results disagree. The cost is extra storage, so I need a decision on how long we keep old copies.*
 
 In week one, two quants ran "the same" notebook and got ROC-AUCs of 0.81 and 0.77. The culprits were boring, as they always are. One query read a table called `prices_latest` that had been restated overnight. One `df.sample()` had no seed. And one split was random, so earnings events from the same company sat on both sides of it, and so did days from the same market crash. Nothing was wrong with either model. The *pipeline* wasn't reproducible, so neither number meant anything.
 

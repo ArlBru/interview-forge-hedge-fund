@@ -14,13 +14,17 @@
 
 > **📁 The case file · Chapter 24** · fund stage: **Decide & trade**
 >
-> **The fund's problem:** Above \$5 million notional, no order may be sent until the PM and the risk desk approve, and that may take minutes or days.
+> **The business problem:** For any order over \$5 million, nothing may be sent until the portfolio manager and the risk desk approve, and that may take minutes or days.
 >
-> **What this chapter does for Optional Stopping:** Builds the trade-proposal agent as a LangGraph graph: typed state, tools for research, risk scores and positions, compliance pre-trade checks in code, and a durable interrupt for human approval, plus the same agent from scratch with no framework.
+> **What this chapter builds:** An AI assistant that carries out the routine steps (reading the research, scoring the risk, running compliance checks, drafting the trade), then stops and waits for people to approve. The waiting state is saved, so nothing is lost if a server restarts.
 >
-> **In → out:** A research idea → a reviewed, approved, auditable trade proposal
+> **Goes in → comes out:** A trade idea → a reviewed, approved and fully logged trade proposal
 >
-> **Hands on to:** Chapter 25 gives the agent memory across a conversation and across weeks.
+> **Why it matters to Optional Stopping:** Automation handles routine work while people keep control of the money.
+>
+> **Next:** Chapter 25: remembering the conversation.
+>
+> **My update for the tech lead, in plain language:** *The assistant now does the routine steps on its own and then stops for the portfolio manager and the risk desk before anything above \$5 million goes ahead. The waiting state is saved, so a restart doesn't lose anything or repeat an action. I chose a tool built for pause-and-resume over a simpler script because approvals can take days.*
 
 The final piece: an assistant that takes a research idea, reads the filings (RAG), scores the gap risk (Part I), searches similar past episodes, drafts a trade proposal, and, for any order over \$5 million notional, *waits* for the PM and the risk desk to approve before anything is sent. Compliance's pre-trade checks run in code before that. The waiting is the hard part. A human might answer in four minutes or four days, and the server may restart in between.
 

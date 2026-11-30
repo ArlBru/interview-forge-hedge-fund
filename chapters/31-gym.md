@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 31** · fund stage: **Run & improve**
 >
-> **The fund's problem:** Interviews also ask you to write the building blocks of ML by hand.
+> **The business problem:** Interviews also ask you to write the core machine-learning methods by hand.
 >
-> **What this chapter does for Optional Stopping:** Implements the classics from scratch with tests: regressions by gradient descent, trees, metrics, tokenisers, attention pieces and agent plumbing.
+> **What this chapter builds:** Short, tested implementations of the standard methods, to practise until you can write them from memory.
 >
-> **In → out:** A blank editor → the core algorithms, written cold
+> **Goes in → comes out:** A blank page → the core methods, written from memory
 >
-> **Hands on to:** Chapter 32 turns to design rounds.
+> **Why it matters to Optional Stopping:** Shows you understand how the tools work, not just how to use them.
+>
+> **Next:** Chapter 32: system design questions.
+>
+> **My update for the tech lead, in plain language:** *Interview practice only: writing the core methods from scratch, with tests.*
 
 The AIMLInterviews guide lists 41 ML-coding problems. Between this chapter and earlier ones, the course now implements nearly all of them, each with tests. The rule of the gym: say the maths first, write the smallest correct version, test an edge case out loud, then state time and space. Earlier chapters already cover: stable softmax and cross-entropy, k-means++, reservoir sampling and ROC-AUC (Chapter 30); attention (Chapter 9); sampling and causal masks (Chapter 11); LoRA (Chapter 10); contrastive loss and classifier-free guidance (Chapter 14); DPO (Chapter 23); cosine top-k retrieval (Chapter 18); sliding-window memory (Chapter 25); retries with idempotency (Chapters 24 and 28).
 

@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 33** · fund stage: **Run & improve**
 >
-> **The fund's problem:** Breadth rounds fire quick questions across all of ML.
+> **The business problem:** Some interview rounds are rapid general-knowledge questions across machine learning.
 >
-> **What this chapter does for Optional Stopping:** A deck of 48 flashcards and 20 patterns, filterable by topic, for the night before.
+> **What this chapter builds:** A deck of 48 short question-and-answer cards and 20 common patterns, filterable by topic.
 >
-> **In → out:** A rapid-fire round → crisp, correct one-paragraph answers
+> **Goes in → comes out:** A quick-fire round → short, correct answers
 >
-> **Hands on to:** The finale turns the whole system into your project story.
+> **Why it matters to Optional Stopping:** Covers the breadth that's hard to revise any other way.
+>
+> **Next:** The finale: telling your project story.
+>
+> **My update for the tech lead, in plain language:** *Interview practice only: quick-fire questions across machine learning.*
 
 ![Hokusai's Thirty-six Views of Mount Fuji](../art/breadth.svg)
 

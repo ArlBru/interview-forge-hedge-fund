@@ -12,13 +12,17 @@
 
 > **📁 The case file · Prelude** · fund stage: **Ingest**
 >
-> **The fund's problem:** Before building anything, the chief risk officer wants to know which kind of AI each part of the fund's problem calls for.
+> **The business problem:** The chief risk officer asks whether this project is "AI", "machine learning" or "deep learning", and which one each part of it needs.
 >
-> **What this chapter does for Optional Stopping:** Maps the fund's problems onto ML families: predicting earnings gaps is supervised classification, spotting odd trading with no labels is anomaly detection, reading transcripts and charts needs deep learning, and deciding how to exit a position is a sequential decision problem.
+> **What this chapter builds:** A plain map of the main types of machine learning and which business question each one answers: learning from past examples with known outcomes, finding unusual activity when there are no known outcomes, reading text and images, and choosing between actions over time.
 >
-> **In → out:** A business problem → the right family of methods for each part of it
+> **Goes in → comes out:** Each business question → the type of technique that suits it
 >
-> **Hands on to:** Chapter 1 builds the data foundation every one of those parts will share.
+> **Why it matters to Optional Stopping:** Picking the wrong type of technique wastes months. This sets the plan before any money is spent.
+>
+> **Next:** Chapter 1: getting the data right.
+>
+> **My update for the tech lead, in plain language:** *I've mapped each part of the project to the type of technique it needs, so we don't use a heavy AI model where a simple statistical one will do. Nothing is built yet, so the only risk is choosing wrongly, which this map is meant to prevent. I'd like you to confirm the split before I start on the data.*
 
 On day one the chief risk officer asked the question every executive asks: "Are we doing AI, machine learning or deep learning?" The honest answer was "all three, in different places, for different reasons". This prelude draws the map so the rest of the course has somewhere to sit.
 

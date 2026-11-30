@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 18** · fund stage: **Investigate**
 >
-> **The fund's problem:** PMs want one button: show me the ten most similar past episodes and how they played out.
+> **The business problem:** Portfolio managers want one button that shows the ten most similar past market situations and how they turned out.
 >
-> **What this chapter does for Optional Stopping:** Designs search and recommendation at scale: candidate generation with embeddings and filters, a learned ranker, feedback logging, cold start, and evaluation offline and online.
+> **What this chapter builds:** A similar-events search: a fast first pass narrows millions of past events to a shortlist, a more careful step ranks it, and the system learns from which results the portfolio managers actually use.
 >
-> **In → out:** A position or event → ranked similar episodes with outcomes
+> **Goes in → comes out:** A current holding or event → similar past situations and their outcomes
 >
-> **Hands on to:** Chapter 19 builds the document platform that serves all of it.
+> **Why it matters to Optional Stopping:** Decisions are informed by how comparable situations played out.
+>
+> **Next:** Chapter 19: the document platform.
+>
+> **My update for the tech lead, in plain language:** *I've built the 'show me similar past market situations' search: a quick first pass to shortlist, then a careful ranking, and it learns from what users actually open. The risk is that it only ever shows what it already shows, so a small share of results is deliberately varied so it keeps learning.*
 
 PMs asked for one button: open a position or a market event, see the ten most similar past episodes (similar company, similar setup, similar news) and how they played out. It's a search system and a recommender at the same time, and the design is the industry-standard funnel: cheap and wide first, expensive and precise last.
 

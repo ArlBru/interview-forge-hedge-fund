@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 3** · fund stage: **Signal & risk**
 >
-> **The fund's problem:** The neural gap-risk model barely learned from the events it was most confidently wrong about: real gaps scored at 1%.
+> **The business problem:** The model was barely learning from its most expensive errors: holdings it was sure were safe that then fell sharply.
 >
-> **What this chapter does for Optional Stopping:** Chooses the loss that turns confident misses into the biggest corrections (cross-entropy), Huber for fat-tailed return targets, plus backpropagation and the optimisers that apply them.
+> **What this chapter builds:** The right way of scoring the model's mistakes during training, so that confident wrong answers count heavily and get corrected first.
 >
-> **In → out:** Position features + gap labels → a model that learns hardest from its costliest errors
+> **Goes in → comes out:** Holding details plus what actually happened → a model that learns most from its costliest misses
 >
-> **Hands on to:** Chapter 4 brings in the quants' classical tools alongside it.
+> **Why it matters to Optional Stopping:** The errors that would cost the fund the most are the ones the model fixes first.
+>
+> **Next:** Chapter 4: the quant team's established methods.
+>
+> **My update for the tech lead, in plain language:** *I changed how the model is penalised for mistakes, so a confident wrong answer about a holding costs it far more than an unsure one. This is the standard choice for yes/no predictions; the alternative we started with barely learned from the worst errors. The risk is low. I'll keep an eye on whether its probabilities stay realistic.*
 
 A colleague trained a neural gap-risk model with MSE because "a loss is a loss". It plateaued, and it plateaued worst on exactly the events it got confidently wrong: real gaps scored at p = 0.01. Those were the positions we most needed it to learn from.
 

@@ -14,13 +14,17 @@
 
 > **📁 The case file · Chapter 21** · fund stage: **Investigate**
 >
-> **The fund's problem:** In 10-K season, after 3,000 new filings arrived in a week, PMs said answers felt 'off' and quoted last year's numbers.
+> **The business problem:** During annual-report season, after 3,000 new company reports arrived in one week, portfolio managers said answers felt "off" and some quoted last year's figures.
 >
-> **What this chapter does for Optional Stopping:** Diagnoses RAG degradation layer by layer, ingestion, retrieval, reranking and generation, against a golden set, then fixes it upstream with fiscal-year metadata, deduplication and recency rules, and evaluates graph-shaped questions.
+> **What this chapter builds:** A step-by-step way to find which part of the system caused the drop, using a fixed set of test questions with known answers, and a fix at the source (labelling each document with its financial year and removing near-duplicates).
 >
-> **In → out:** A quality complaint → a located cause and a regression test
+> **Goes in → comes out:** A quality complaint → the cause found and a test that stops it recurring
 >
-> **Hands on to:** Part III turns from reading to deciding, starting with Chapter 22.
+> **Why it matters to Optional Stopping:** Quality problems are caught by measurement, not by users losing trust.
+>
+> **Next:** Part III, Chapter 22: deciding how to sell a position.
+>
+> **My update for the tech lead, in plain language:** *Answer quality dropped during annual-report season. Using our fixed test questions, I traced it to old and new versions of documents competing in search, and fixed it at the source by labelling documents by year and removing near-duplicates. The test questions now run automatically on every change, so we'd catch a repeat early.*
 
 In late February, the research library ingested 3,000 new 10-K filings in a week. By Friday PMs said answers felt "off", and some quoted last year's numbers. Nothing in the code had changed. Everything in the data had. This is the most common way production RAG breaks, and the most common interview scenario.
 

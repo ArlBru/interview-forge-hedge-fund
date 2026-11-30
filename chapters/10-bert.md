@@ -12,13 +12,17 @@
 
 > **📁 The case file · Chapter 10** · fund stage: **Read**
 >
-> **The fund's problem:** Three camps want to fine-tune BERT on transcript tone, prompt GPT for everything, or fine-tune an LLM on the whole research library.
+> **The business problem:** The team disagrees on whether to train a small specialised model, instruct a general AI chatbot, or retrain a large AI model on the whole research library.
 >
-> **What this chapter does for Optional Stopping:** Matches each tool to its job: an encoder like BERT, fine-tuned with LoRA, to classify transcript sentences cheaply at scale; prompting for flexible one-off questions; and RAG, not fine-tuning, for facts that change every quarter.
+> **What this chapter builds:** A guide to which approach fits which job: a small specialised model for high-volume rating of the tone of call transcripts (cheap and accurate); a general AI model given instructions for one-off questions; and searching documents at question time, rather than retraining, for facts that change every quarter.
 >
-> **In → out:** Labelled transcript sentences → a cheap, accurate tone classifier feeding the gap-risk model
+> **Goes in → comes out:** A labelled sample of transcript sentences → a cheap, accurate tone rating
 >
-> **Hands on to:** Chapter 11 opens up the LLM itself.
+> **Why it matters to Optional Stopping:** Picks the cheapest approach that does each job well, instead of one expensive approach for everything.
+>
+> **Next:** Chapter 11: what drives AI cost and behaviour.
+>
+> **My update for the tech lead, in plain language:** *For high-volume reading of results-call transcripts I'm using a small model trained on our own labelled examples rather than calling a big general AI model each time. It's cheaper and more accurate for this one job. I need about a few thousand labelled examples from the business to train it.*
 
 The team split into camps. One wanted a fine-tuned BERT to classify the tone of earnings-call transcripts. One wanted GPT-style prompts for everything. One wanted to fine-tune an LLM on the fund's whole research library. All three were right about something, and the trick is knowing which problem each one solves.
 

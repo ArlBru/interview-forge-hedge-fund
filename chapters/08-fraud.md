@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 8** · fund stage: **Signal & risk**
 >
-> **The fund's problem:** The regulator asks why the fund's surveillance missed a layering pattern for three months: abusive traders had learned the rules-based alerts and adapted.
+> **The business problem:** The regulator asked why the fund's monitoring missed a market manipulation pattern for three months. The traders involved had learned what the fixed alert rules looked for and worked around them.
 >
-> **What this chapter does for Optional Stopping:** Treats market abuse as adversarial: waits for labels to mature (cases are confirmed months later), keeps a random review sample for honest evaluation, models orders that never traded, and links accounts through shared owners, devices and timing to expose rings.
+> **What this chapter builds:** Ways to keep up: only treat a case as confirmed abuse once compliance has concluded; keep a random sample of activity reviewed regardless of score so the system's real performance stays measurable; look at orders that were placed and cancelled, not just trades that happened; and link accounts that share owners, devices or timing.
 >
-> **In → out:** Orders, trades and the network of linked accounts → a surveillance model that keeps up with abuse
+> **Goes in → comes out:** Orders, trades and the links between accounts → monitoring that keeps pace with manipulation
 >
-> **Hands on to:** Part II turns to the documents behind every decision, starting with Chapter 9.
+> **Why it matters to Optional Stopping:** Missed market abuse leads to regulatory fines and reputational damage.
+>
+> **Next:** Part II, Chapter 9: reading the documents.
+>
+> **My update for the tech lead, in plain language:** *Our rule-based alerts missed a manipulation pattern because the traders learned the rules. I've added a model that also looks at cancelled orders and links between accounts, a random sample of activity reviewed whatever the score so we can measure honestly, and we only learn from cases once compliance has concluded. The random reviews cost compliance time, which I'd like you to approve.*
 
 The regulator's letter was polite. Optional Stopping's surveillance system had missed a layering pattern for three months: large orders placed and cancelled to move the price, then a fill on the other side. The rules-based alerts hadn't broken. The abusers had read them and adapted: smaller orders, more accounts, timing spread across venues. Most ML assumes the world ignores your model. Market abuse, like payment fraud, is the case where the world studies it. Lewis Carroll's Red Queen put it best: here, you must run as fast as you can just to stay in the same place.
 

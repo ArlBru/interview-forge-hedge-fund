@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 2** · fund stage: **Signal & risk**
 >
-> **The fund's problem:** The first gap-risk model scored 99.6% on last year's earnings and fell apart on this quarter's.
+> **The business problem:** The first model scored 99.6% on last year's results but performed badly on this quarter's.
 >
-> **What this chapter does for Optional Stopping:** Diagnoses why: the model memorised past tickers and dates (variance) instead of learning what fragility looks like. Shows how to find the model that generalises to a period it has never seen, and why this is backtest overfitting by another name.
+> **What this chapter builds:** A way to tell whether a model has learned real warning signs or has simply memorised past events, and how to adjust it so it works on a period it has never seen. In investment research this trap is known as over-fitting a back-test.
 >
-> **In → out:** A model that memorises past gaps → one that predicts new ones
+> **Goes in → comes out:** A model that memorises the past → a model that works on new periods
 >
-> **Hands on to:** Chapter 3 fixes how the model learns from its worst mistakes.
+> **Why it matters to Optional Stopping:** A model that only looks good on history gives false confidence and leads to poor risk decisions.
+>
+> **Next:** Chapter 3: making the model learn from its worst mistakes.
+>
+> **My update for the tech lead, in plain language:** *The first model was memorising history rather than learning. I've switched to testing on a later period than it was trained on, and limited how complex the model can get. I'll know it's working if its scores on new data stay close to its scores on old data; a big gap means it's memorising again.*
 
 Our first gap-risk model was a single deep decision tree. Training accuracy was 99.6%. On next quarter's earnings season it fell apart. It hadn't learned what fragility looks like. It had memorised which tickers gapped last year, like a student who learns the past papers instead of the subject. In finance there's a name for this: backtest overfitting.
 

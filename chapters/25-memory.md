@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 25** · fund stage: **Decide & trade**
 >
-> **The fund's problem:** A PM asked about one counterparty's NAV trigger, then typed 'and Morgan Stanley?', and the assistant had no idea what about.
+> **The business problem:** A portfolio manager asked about one bank's agreement, then typed "and Morgan Stanley?", and the assistant didn't know what she meant.
 >
-> **What this chapter does for Optional Stopping:** Designs short-term memory (history, summaries and query condensing) and long-term memory (preferences and facts per PM, retrieved by relevance), with limits on what may be remembered behind information barriers.
+> **What this chapter builds:** A memory design: the assistant keeps the recent conversation (rewriting short follow-ups into full questions) and remembers longer-term facts about each user, such as which team they run, within the limits set by information barriers.
 >
-> **In → out:** A conversation → follow-ups answered in context
+> **Goes in → comes out:** A conversation → follow-up questions understood in context
 >
-> **Hands on to:** Part IV takes the whole system into production, starting with Chapter 26.
+> **Why it matters to Optional Stopping:** Users don't have to repeat themselves, which makes the assistant practical day to day.
+>
+> **Next:** Part IV, Chapter 26: running it at scale.
+>
+> **My update for the tech lead, in plain language:** *Follow-up questions like "and Morgan Stanley?" now work, because the assistant rewrites them into full questions using the conversation so far. Longer-term, it remembers a few agreed facts per user. I need a decision from compliance on what it's allowed to remember and for how long.*
 
 A PM asked, "What's the NAV trigger in our Goldman ISDA?", got a good answer, then typed "and Morgan Stanley?" The assistant replied: "Could you tell me which agreement you mean?" Every LLM call is stateless. The model remembers nothing between calls. "Memory" is entirely what *we* decide to put back into the next prompt, so it's a design problem, not a feature you switch on.
 

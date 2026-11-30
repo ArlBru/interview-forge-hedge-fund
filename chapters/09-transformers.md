@@ -12,13 +12,17 @@
 
 > **📁 The case file · Chapter 9** · fund stage: **Read**
 >
-> **The fund's problem:** The strongest gap-risk signal is in what management says on earnings calls, and the tabular model can't read it.
+> **The business problem:** Some of the strongest warning signs are in what company management says on results calls, which the scoring model cannot read.
 >
-> **What this chapter does for Optional Stopping:** Explains the Transformer, the architecture behind every model that reads the fund's transcripts, filings, research and legal agreements.
+> **What this chapter builds:** An explanation of the technology behind modern AI language models: how a model reads a sentence by working out which words relate to which.
 >
-> **In → out:** Transcripts and filings → contextual representations a model can use
+> **Goes in → comes out:** Call transcripts and company reports → information a model can use
 >
-> **Hands on to:** Chapter 10 decides how to adapt such models to financial language.
+> **Why it matters to Optional Stopping:** Unlocks information in calls, reports and research that the numbers alone miss.
+>
+> **Next:** Chapter 10: tailoring language models to finance.
+>
+> **My update for the tech lead, in plain language:** *Some of the best warning signs are in results-call transcripts, which our table-based model can't read. I'm adding a language model to turn that text into signals the main model can use. The cost is extra computing; the benefit is information we currently ignore.*
 
 The best gap-risk signal wasn't in the table. It was in free text: the CFO on the earnings call saying "we remain comfortable with the full-year range" for the third time, a little more slowly each time. To read it, every model we use from here on, embedders, rerankers and LLMs, is a Transformer (Vaswani et al., 2017, "Attention Is All You Need").
 

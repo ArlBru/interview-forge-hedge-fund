@@ -10,13 +10,17 @@
 
 > **📁 The case file · Chapter 17** · fund stage: **Read**
 >
-> **The fund's problem:** Too few retrieved passages and answers miss conditions; too many and cost doubles and last year's 10-K gets quoted.
+> **The business problem:** With too few passages, answers miss conditions; with too many, costs double and the assistant quotes last year's annual report.
 >
-> **What this chapter does for Optional Stopping:** Chooses k by measuring recall@k on golden questions, with a reranker narrowing a wide first pass to the few passages the model needs.
+> **What this chapter builds:** A measured way to choose how many passages to give the AI for each answer, plus a second, more careful ranking step that puts the most relevant passages first.
 >
-> **In → out:** Ranked candidates → the right handful of passages per answer
+> **Goes in → comes out:** Search results → the right handful of passages for each answer
 >
-> **Hands on to:** Chapter 18 widens retrieval into search across past market episodes.
+> **Why it matters to Optional Stopping:** Balances answer quality against cost and speed, based on measurement rather than guesswork.
+>
+> **Next:** Chapter 18: finding similar past market events.
+>
+> **My update for the tech lead, in plain language:** *I measured how many document passages each answer needs, instead of guessing. Too few misses conditions; too many raises costs and confuses the model. I've set it where the measured quality stops improving, and added a second ranking step so the best passages come first.*
 
 Someone set k = 3 "to save tokens". Answers that needed the definition *and* the exclusion clause got half the story. Someone else set k = 40 "to be safe". Costs tripled, latency doubled, and the LLM started quoting last year's 10-K. Neither number was chosen. Both were guessed.
 

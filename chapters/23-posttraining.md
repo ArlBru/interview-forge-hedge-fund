@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 23** · fund stage: **Decide & trade**
 >
-> **The fund's problem:** The research assistant must cite, abstain when unsure and refuse to discuss restricted names, and a base model does none of that.
+> **The business problem:** The research assistant must quote sources, admit when it doesn't know and refuse to discuss restricted companies. A general AI model doesn't do this reliably.
 >
-> **What this chapter does for Optional Stopping:** Explains post-training: supervised fine-tuning on good examples, then preference alignment with RLHF or DPO, and when the fund should prompt, retrieve or fine-tune instead.
+> **What this chapter builds:** An explanation of how AI models are trained to follow instructions and preferred behaviour (first by examples, then by comparing good and bad answers), and when it is better to instruct or give documents than to retrain.
 >
-> **In → out:** A raw model → an assistant that follows the fund's procedures
+> **Goes in → comes out:** A general AI model → an assistant that follows the fund's procedures
 >
-> **Hands on to:** Chapter 24 gives that assistant tools and a human in the loop.
+> **Why it matters to Optional Stopping:** The assistant behaves in line with compliance rules, and money isn't spent on retraining that isn't needed.
+>
+> **Next:** Chapter 24: giving the assistant tools and an approval step.
+>
+> **My update for the tech lead, in plain language:** *We don't need to retrain the AI model itself. Clear instructions, examples and our own documents get the behaviour we want (cite sources, admit uncertainty, refuse restricted topics) at a fraction of the cost. I'd only revisit retraining if those stop being enough.*
 
 A pre-trained model has read the internet and will happily continue any text, including a rude one. The model our analysts use is polite, follows instructions and declines what it shouldn't do. Everything between those two states is post-training, and it's reinforcement learning (Chapter 22) meeting language.
 

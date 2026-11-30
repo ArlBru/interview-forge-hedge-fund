@@ -8,13 +8,17 @@
 
 > **📁 The case file · Chapter 11** · fund stage: **Read**
 >
-> **The fund's problem:** The COO asks why answers cost more at 2:30 p.m. London time than at 4 a.m., and why the same question gets different wording.
+> **The business problem:** The chief operating officer asks why AI answers cost more when US markets open and why the same question can get differently worded answers.
 >
-> **What this chapter does for Optional Stopping:** Explains tokens, sampling and temperature, the KV cache and batching, so the fund can predict cost, make answers reproducible where it matters and size the serving fleet.
+> **What this chapter builds:** An explanation of how AI language models produce text one word-piece at a time, what drives cost and speed, and the settings that make answers more consistent.
 >
-> **In → out:** A prompt → a predictable, budgeted, appropriately deterministic answer
+> **Goes in → comes out:** A question → an answer with predictable cost and consistency
 >
-> **Hands on to:** Chapter 12 grounds those answers in the fund's own documents.
+> **Why it matters to Optional Stopping:** Makes the AI budget forecastable and answers consistent where consistency matters.
+>
+> **Next:** Chapter 12: answering from the fund's own documents.
+>
+> **My update for the tech lead, in plain language:** *I've worked out what drives the AI bill and the response times: mostly the amount of text we send and receive, and how many people use it at once. I've set it so the same question gets the same wording where consistency matters. We can now forecast costs per user, which I'd like to agree a budget against.*
 
 The fund's COO looked at the inference bill and asked why answers cost more at 2:30 p.m. London time, when New York opens and every analyst hits the research assistant at once, than at 4 a.m., and why the same question sometimes got different wording. Answering means opening the box: how text becomes tokens, how each new token is chosen, and where the memory goes.
 

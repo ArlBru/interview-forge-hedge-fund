@@ -31,7 +31,7 @@ for cid in re.findall(r'<section class="band ch" id="([\w-]+)"', src):
             f'<p>{story}</p><p class="bridge"><span>The bridge</span>{bridge}</p></div></aside>\n')
     start = src.index(f'id="{cid}"'); end = src.find('<section', start); end = len(src) if end < 0 else end
     c = [i for i in (src.find(k, start, end) for k in ('<h3', '<table', '<div class="flow"')) if i >= 0]
-    pos = min(c) if c else src.index('</dl></div>\n', start) + len('</dl></div>\n')
+    pos = min(c) if c else src.index('</div></div>\n', src.index('class="cf-lead"', start)) + len('</div></div>\n')
     src = src[:pos] + card + src[pos:]
     gal.append(f'<a href="#{cid}">{art}<span><small>{no}</small><br>{title}</span></a>')
 src = src.replace('@@GALLERY@@', ''.join(gal))
