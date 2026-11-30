@@ -113,6 +113,24 @@ print("stable across runs:", bucket("EVT-0000042") == bucket("EVT-0000042"))
 
 **Why this**
 
+Saving fixed, dated copies of the data and splitting it by a stable rule makes any result reproducible months later, at very little cost.
+
+**Where it breaks**
+
+- Some computer hardware gives slightly different results on each run, so report an average over a few runs.
+- Splitting by the wrong rule lets the same company appear on both sides of the test.
+- Saved copies take storage, so agree how long to keep them.
+
+**How you'd know it's getting worse**
+
+- Re-running an old model's set-up should reproduce its result; make that an automatic check.
+- The data used to train and the data used to test are compared every time.
+- An alert fires if anyone trains a model without recording exactly which data it used.
+
+#### ⚙️ The technical version, for the interview
+
+**Why this**
+
 Hash splits and immutable snapshots make any result reproducible months later, and they cost almost nothing next to a random split on a mutable table.
 
 **Where it breaks**

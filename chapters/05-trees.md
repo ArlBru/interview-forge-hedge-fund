@@ -102,9 +102,9 @@ print(f"leaf weight w* = {-G / (H + 1.0):.3f}  (added to the log-odds of these r
 
 📄 [`code/05-trees/c04_trees.py`](../code/05-trees/c04_trees.py). Output when run:
 
-    RandomForest: PR-AUC 0.773   fit 126.8s
-         XGBoost: PR-AUC 0.805   fit   3.4s
-        LightGBM: PR-AUC 0.813   fit   4.6s
+    RandomForest: PR-AUC 0.773   fit 113.3s
+         XGBoost: PR-AUC 0.805   fit   2.8s
+        LightGBM: PR-AUC 0.813   fit   4.7s
     leaf weight w* = 0.559  (added to the log-odds of these rows)
 
 100,000 synthetic rows with 3% positives, on a two-core machine. Your numbers will differ. The pattern is the point: boosting beat bagging on PR-AUC, and was far faster here.
@@ -157,6 +157,25 @@ print("halving search:", search.n_candidates_, "candidates per round ->", search
     halving search: [15, 5, 2] candidates per round -> {'max_leaf_nodes': 31, 'learning_rate': 0.3, 'l2_regularization': 10}
 
 ### ⚖️ The trade-off card
+
+**Why this**
+
+For tables of numbers like ours, this family of methods gives the best accuracy for the effort. I start with the simpler version as a baseline and use the stronger one in production.
+
+**Where it breaks**
+
+- On small datasets it can memorise, so its complexity must be capped.
+- It can't predict values outside the range it has seen before.
+- It can chase mistakes in the historical records.
+- Text and images need different models.
+
+**How you'd know it's getting worse**
+
+- Training settles at very different points from one retrain to the next.
+- The list of factors that drive the scores reshuffles.
+- Results on next month's data fall further behind results in testing.
+
+#### ⚙️ The technical version, for the interview
 
 **Why this**
 

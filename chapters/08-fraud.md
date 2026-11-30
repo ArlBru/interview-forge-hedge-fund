@@ -129,6 +129,25 @@ print(f"fraud rate: naive on allowed {naive:.3%} | IPS-corrected {ipw:.3%} | tru
 
 **Why this**
 
+Looking across all accounts spots manipulation before any single account looks odd, and links between accounts and cancelled-order patterns are hard to fake. Reviewing a random sample of activity is the price of measuring honestly.
+
+**Where it breaks**
+
+- The random sample lets some abuse go unflagged at first, so budget for it.
+- Links between accounts must only use information known at the time.
+- Very detailed models can be too slow for real-time monitoring.
+
+**How you'd know it's getting worse**
+
+- Weekly: of the cases flagged, how many compliance confirmed.
+- Complaints about legitimate trading being held up.
+- New clusters of linked accounts, or many scores sitting just under the cut-off, which suggests someone is testing the system.
+- The abuse rate in the random sample against what the model expects.
+
+#### ⚙️ The technical version, for the interview
+
+**Why this**
+
 The network sees attacks before any single customer does. Graph and sequence signals are costly for attackers to fake. Exploration holdouts are the price of honest labels.
 
 **Where it breaks**

@@ -144,6 +144,25 @@ print(f"PCA: {k95} of 384 components keep 95% of the variance -> {384 / k95:.0f}
 
 **Why this**
 
+Established statistical methods are fast, explainable and often good enough, and they're what the chief risk officer and regulators already trust.
+
+**Where it breaks**
+
+- Simple straight-line models fit badly when a few very large amounts dominate.
+- Some methods give nonsense if the inputs aren't put on comparable scales first.
+- Some methods become far too slow on millions of records.
+- Shrinking the data can throw away exactly the information that predicts the outcome.
+
+**How you'd know it's getting worse**
+
+- Errors are reviewed by segment, not just overall.
+- Results are re-checked when settings change.
+- After shrinking the data, check that the final results haven't got worse.
+
+#### ⚙️ The technical version, for the interview
+
+**Why this**
+
 Classical models are fast, explainable baselines and often good enough. A factor regression is what PMs and risk committees already trust. Quantile regression gives a value-at-risk estimate directly. PCA on returns finds the market factor, and is the cheapest way to cut vector storage.
 
 **Where it breaks**

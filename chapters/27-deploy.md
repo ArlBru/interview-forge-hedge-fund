@@ -271,6 +271,25 @@ The culprit in this simulation: a market-data vendor release started sending imp
 
 **Why this**
 
+Packaging the model as a standard service makes it portable and reproducible, and monitoring four layers (system, data, model, business) shows in minutes whether the model or the data feeding it is at fault.
+
+**Where it breaks**
+
+- True outcomes arrive late, so accuracy alerts lag; watch changes in the incoming data in the meantime.
+- Alerts on hundreds of inputs cause alert fatigue; focus on the ones that matter most.
+- Retraining on broken data builds the fault into the model.
+
+**How you'd know it's getting worse**
+
+- Daily checks for shifts in the most important inputs.
+- The share of holdings flagged moving outside its usual range.
+- Whether the model's probabilities still match reality once outcomes are known.
+- Accuracy by segment, such as one stock exchange.
+
+#### ⚙️ The technical version, for the interview
+
+**Why this**
+
 FastAPI and Docker give a typed, reproducible and portable service. Four-layer monitoring lets you tell a sick model from a sick pipeline in minutes rather than weeks.
 
 **Where it breaks**

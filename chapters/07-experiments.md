@@ -117,6 +117,25 @@ print(f"best of {n_trials} zero-skill backtests is expected near Sharpe {best_by
 
 **Why this**
 
+Testing both models on exactly the same data removes luck from the comparison, and a proper statistical test shows whether the improvement is real and how large it is.
+
+**Where it breaks**
+
+- Checking the results again and again until they look good makes false wins likely.
+- Gains in testing can shrink in real use because people react to the system.
+- Shuffling data that has a time order makes results look better than they are.
+- A statistically real gain can still be too small to matter to the business.
+
+**How you'd know it's getting worse**
+
+- The winner's lead shrinks when re-tested on fresh months.
+- The real-world improvement is smaller than the tested improvement.
+- The groups in a live trial end up different sizes, which suggests the trial is broken.
+
+#### ⚙️ The technical version, for the interview
+
+**Why this**
+
 Paired designs remove the variance that comes from which split you happened to draw. A corrected test and a bootstrap interval show both whether the gain is real and how big it is.
 
 **Where it breaks**

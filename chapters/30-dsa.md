@@ -310,7 +310,7 @@ print(clean[["ticker", "ret_pct", "ret_pct_missing", "ret_outlier"]].to_string(i
 
 📄 [`code/30-dsa/c48_python_basics.py`](../code/30-dsa/c48_python_basics.py). Output when run:
 
-    membership: list 13.29 ms vs set 2.0 µs | unique sectors ['energy', 'tech']
+    membership: list 11.79 ms vs set 2.3 µs | unique sectors ['energy', 'tech']
     lists can't be dict keys: unhashable type: 'list'
     numpy dtype: float64 | pandas dtypes: {'ticker': 'str', 'close': 'float64', 'sector': 'str'}
     pandas sits on numpy: ndarray
@@ -360,7 +360,7 @@ print("streamed total notional matches:", np.isclose(sum(b.notional.sum() for b 
 
 📄 [`code/30-dsa/c43_python.py`](../code/30-dsa/c43_python.py). Output when run:
 
-    loop 24 ms vs vectorised 3.3 ms  (same result: True)
+    loop 25 ms vs vectorised 3.3 ms  (same result: True)
        pod  trades   notional
     credit   50323 91569357.0
     equity   49621 89074597.0
@@ -370,6 +370,24 @@ print("streamed total notional matches:", np.isclose(sum(b.notional.sum() for b 
     streamed total notional matches: True
 
 ### ⚖️ The trade-off card
+
+**Why this**
+
+Start with the simple, slow solution, then remove the repeated work with the right data structure.
+
+**Where it breaks**
+
+- Not clarifying edge cases, such as duplicate values, gives 'wrong' answers.
+- Data too big to fit in memory needs approximate methods.
+- Shared structures used by several tasks at once need protecting.
+- For small inputs, the simple approach is fine.
+
+**How you'd know it's getting worse**
+
+- Tests for edge cases written before saying 'done'.
+- In live systems, how often the cache helps and how much memory it uses.
+
+#### ⚙️ The technical version, for the interview
 
 **Why this**
 

@@ -98,10 +98,10 @@ print(f"concurrency needed: {lam * w:.0f} requests in flight")
 📄 [`code/26-production/c10_production.py`](../code/26-production/c10_production.py). Output when run:
 
     memory 1.05 MB -> 0.26 MB, max output error 0.0404
-    batch   1:  0.014 ms/batch      69,442 items/s
-    batch   8:  0.121 ms/batch      66,220 items/s
-    batch  64:  0.450 ms/batch     142,262 items/s
-    batch 256:  1.530 ms/batch     167,282 items/s
+    batch   1:  0.017 ms/batch      58,054 items/s
+    batch   8:  0.118 ms/batch      67,528 items/s
+    batch  64:  0.367 ms/batch     174,591 items/s
+    batch 256:  1.142 ms/batch     224,227 items/s
     concurrency needed: 50 requests in flight
 
 ### Cutting LLM cost by 70% without losing quality
@@ -169,6 +169,27 @@ for name, pol in policies.items():
 Simulated numbers, but the shape is typical. A pure router saves the most but misses the quality SLA. A cascade keeps quality and blows the p99 latency budget. The right threshold sits between them and is found by measuring, not guessing.
 
 ### ⚖️ The trade-off card
+
+**Why this**
+
+Measure first, then use the cheapest fix first: reusing answers and grouping requests cost nothing in accuracy; making the model smaller saves money but must be tested for quality.
+
+**Where it breaks**
+
+- Grouping requests can make each one slower when traffic is light.
+- Shrinking a model can hurt accuracy in some areas.
+- Reused answers can be out of date.
+- Extra servers take time to start, so keep some ready for the US market open.
+
+**How you'd know it's getting worse**
+
+- The slowest 1% of response times, against the agreed target.
+- Running the servers above about 70% busy, where delays build up very quickly.
+- How often reused answers are hit.
+- The quality gap between the smaller model and the full one.
+- Cost per thousand requests.
+
+#### ⚙️ The technical version, for the interview
 
 **Why this**
 
