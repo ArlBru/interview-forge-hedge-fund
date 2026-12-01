@@ -22,7 +22,7 @@
 >
 > **My update for the tech lead, in plain language:** *At the US market open the system has to answer 2,000 requests a second, each within a tenth of a second. I measured where the time actually went before changing anything, then added caching, grouping of requests and a cheaper model for easy questions. Costs and response times are both within target now; the risk is a bigger peak than we've planned for, so I've kept spare capacity.*
 
-New words in this chapter, explained in the glossary:[Latency](glossary.md#g-latency)[Throughput](glossary.md#g-throughput)[Large language model (LLM)](glossary.md#g-llm)[p99 (the slowest 1%)](glossary.md#g-p99)[Observability, tracing, SLO and error budget](glossary.md#g-observability)[Model routing](glossary.md#g-routing)[Batching](glossary.md#g-batching)[Caching](glossary.md#g-cache)[Monitoring and alerts](glossary.md#g-monitoring)[Long/short, multi-strategy and portfolio manager (PM)](glossary.md#g-msci)[Feature](glossary.md#g-feature)[Attention heads, layers and parameters](glossary.md#g-multihead)[Activation function (ReLU) and residual connections](glossary.md#g-activation)[KV cache](glossary.md#g-kvcache)[Kubernetes, autoscaling and replicas](glossary.md#g-k8s)[Quantisation and distillation](glossary.md#g-quantisation)[SVM, KNN, naive Bayes and kernels](glossary.md#g-svmknn)[Concurrency, async and parallel processing](glossary.md#g-concurrency)[Embedding](glossary.md#g-embedding)[Queue](glossary.md#g-queue)[GPU and CPU](glossary.md#g-gpu)[Little's law and utilisation](glossary.md#g-littleslaw)[Token](glossary.md#g-token)[Prompt and prompt engineering](glossary.md#g-prompt)[Reranker and top-k](glossary.md#g-rerank)[Chunking](glossary.md#g-chunk)[ReAct, function calling and structured output](glossary.md#g-react)[API, service and rate limit](glossary.md#g-api)[Pre-training, fine-tuning and LoRA](glossary.md#g-pretrain)[Training, validation and test data](glossary.md#g-split)[Label (outcome)](glossary.md#g-label)[Calibration](glossary.md#g-calibration)[Probability score and threshold (cut-off)](glossary.md#g-score)[A/B test and shadow mode](glossary.md#g-abtest)[Guardrails](glossary.md#g-guardrails)[Drift](glossary.md#g-drift)[Accuracy, and why it misleads on rare events](glossary.md#g-accuracy)[Deployment, container and Docker](glossary.md#g-deploy)[Rollback, blue-green and canary releases](glossary.md#g-rollback)
+New words in this chapter, explained in the glossary:[Latency](glossary.md#g-latency)[Throughput](glossary.md#g-throughput)[Large language model (LLM)](glossary.md#g-llm)[p99 (the slowest 1%)](glossary.md#g-p99)[Observability, tracing, SLO and error budget](glossary.md#g-observability)[Model routing](glossary.md#g-routing)[Batching](glossary.md#g-batching)[Caching](glossary.md#g-cache)[Monitoring and alerts](glossary.md#g-monitoring)[Long/short, multi-strategy and portfolio manager (PM)](glossary.md#g-msci)[Feature](glossary.md#g-feature)[Attention heads, layers and parameters](glossary.md#g-multihead)[Activation function (ReLU) and residual connections](glossary.md#g-activation)[KV cache](glossary.md#g-kvcache)[Kubernetes, autoscaling and replicas](glossary.md#g-k8s)[Quantisation and distillation](glossary.md#g-quantisation)[SVM, KNN, naive Bayes and kernels](glossary.md#g-svmknn)[Concurrency, async and parallel processing](glossary.md#g-concurrency)[Embedding](glossary.md#g-embedding)[Queue](glossary.md#g-queue)[GPU and CPU](glossary.md#g-gpu)[Little's law and utilisation](glossary.md#g-littleslaw)[States, actions, value function, Bellman equation, Q-learning](glossary.md#g-mdp)[Token](glossary.md#g-token)[Prompt and prompt engineering](glossary.md#g-prompt)[Reranker and top-k](glossary.md#g-rerank)[Chunking](glossary.md#g-chunk)[ReAct, function calling and structured output](glossary.md#g-react)[API, service and rate limit](glossary.md#g-api)[Pre-training, fine-tuning and LoRA](glossary.md#g-pretrain)[Probability score and threshold (cut-off)](glossary.md#g-score)[Training, validation and test data](glossary.md#g-split)[Label (outcome)](glossary.md#g-label)[Calibration](glossary.md#g-calibration)[A/B test and shadow mode](glossary.md#g-abtest)[Guardrails](glossary.md#g-guardrails)[Drift](glossary.md#g-drift)[Accuracy, and why it misleads on rare events](glossary.md#g-accuracy)[Deployment, container and Docker](glossary.md#g-deploy)[Rollback, blue-green and canary releases](glossary.md#g-rollback)
 
 The pre-trade risk check calls our models on every order the [pods](glossary.md#g-msci "A long/short fund buys some stocks (long) and bets against others (short). A multi-strategy fund runs many independent teams (pods), each led by a portfolio manager (PM), sharing one risk desk.") send. In the first minutes after the US open that's 2,000 requests a second, with a 100 ms budget at p99, because a slow risk check is a missed price. First rule: *measure before you optimise*. Profile end to end, because the model is often not the slow part. [Feature](glossary.md#g-feature "One piece of information about each case that the model can use, such as an amount, a date or a count. A model's inputs are its features.") fetching and network hops usually are.
 
@@ -42,6 +42,12 @@ The pre-trade risk check calls our models on every order the [pods](glossary.md#
 
 ### Four goals that pull against each other
 
+> **💡 In plain words**
+>
+> Four things you want from a live system, which trade off against each other. **Latency:** how long each request takes; report the slowest 1% as well as the typical case, because that's what frustrated users experience. **Throughput:** how many requests per second you get for the money. **Memory:** how much space the model and its working notes need, which decides what hardware it fits on. **Scalability:** keeping all three healthy as traffic grows.
+>
+> The table lists levers at four levels. **Model:** make it smaller or store its numbers more compactly. **Runtime:** run it with faster, specialised software. **Serving:** group requests, reuse answers, handle many requests at once. **System:** add servers automatically, choose the right hardware, prepare what you can in advance.
+
 - **Latency** is time per request. Report p50, p95 and p99, because users feel the tail.
 - **Throughput** is requests per second per pound spent.
 - **Memory** is [weights](glossary.md#g-multihead "A model's parameters (or weights) are the millions or billions of numbers it adjusts while learning. They're organised in layers stacked on top of each other; within each attention layer, several 'heads' each look for a different kind of relationship between words."), [activations](glossary.md#g-activation "An activation function adds a bend (non-linearity) after each layer so the network can learn curved, complex patterns; ReLU is the most common. Residual connections let information skip past layers, which makes very deep networks trainable.") and caches (the [KV cache](glossary.md#g-kvcache "While writing an answer, a language model stores a summary of every token it has already read (the 'keys' and 'values' that attention uses) so it doesn't recompute them for each new token. That store is the KV cache, and it grows with the length of the conversation.") for LLMs). It decides what hardware fits.
@@ -55,6 +61,14 @@ The pre-trade risk check calls our models on every order the [pods](glossary.md#
 | System  | Horizontal autoscaling on QPS or [queue](glossary.md#g-queue "A waiting line of tasks. When work arrives faster than it can be done, the queue grows, and so does the wait.") depth, [CPU](glossary.md#g-gpu "A CPU is a computer's general-purpose processor, good at varied tasks one after another. A GPU has thousands of small processors working in parallel, which suits the repetitive maths in AI models.") vs GPU choice, model sharding, co-locating features with the model, precomputing offline what you can |
 
 ### The maths
+
+> **💡 In plain words**
+>
+> Two formulas.
+>
+> **Quantisation:** store each number as a small whole number (between −127 and 127) times a shared scale factor, instead of as a precise decimal. It uses a quarter of the memory and calculates faster, with a small error you must measure.
+>
+> **[Little's law](glossary.md#g-littleslaw "Little's law: the number of people waiting equals the arrival rate multiplied by how long each waits. Utilisation is how busy a server is. As utilisation approaches 100%, queues grow explosively."):** the number of requests in progress equals how many arrive per second times how long each takes. At 2,000 per second, each taking 25 milliseconds, you need room for 50 at once. Rosa's version: two customers a minute, each in the shop five minutes, means about ten people inside on average.
 
     x ≈ s · q,   s = max|x| / 127,   q ∈ {−127 … 127}
 
@@ -100,13 +114,21 @@ print(f"concurrency needed: {lam * w:.0f} requests in flight")
 📄 [`code/26-production/c10_production.py`](../code/26-production/c10_production.py). Output when run:
 
     memory 1.05 MB -> 0.26 MB, max output error 0.0404
-    batch   1:  0.018 ms/batch      55,237 items/s
-    batch   8:  0.087 ms/batch      92,140 items/s
-    batch  64:  0.281 ms/batch     227,617 items/s
-    batch 256:  0.981 ms/batch     260,942 items/s
+    batch   1:  0.017 ms/batch      57,240 items/s
+    batch   8:  0.088 ms/batch      90,641 items/s
+    batch  64:  0.285 ms/batch     224,899 items/s
+    batch 256:  0.967 ms/batch     264,634 items/s
     concurrency needed: 50 requests in flight
 
 ### Cutting LLM cost by 70% without losing quality
+
+> **💡 In plain words**
+>
+> The formula is the AI bill in one line: for each model you use, the share of requests it handles × (words in × price per word in + words out × price per word out). To cut the bill, shrink every part of it.
+>
+> **Fewer calls:** reuse answers to repeated questions (caching). **Cheaper models:** send easy requests to a small, cheap model and only hard ones to the expensive model (routing); usually the biggest saving. **Fewer words in:** send fewer, better document passages, condense conversation history, shorten instructions. **Fewer words out:** ask for concise answers and set a maximum length. **Bulk and own:** use [discounted](glossary.md#g-mdp "The building blocks of reinforcement learning. A state is the situation; an action is a choice; the value function estimates the total future reward from a state. The Bellman equation says a state's value is today's reward plus the (discounted) value of where you end up. Q-learning learns these values by trial and error; epsilon-greedy means usually picking the best-known action but sometimes exploring.") bulk processing for jobs that can wait overnight, and for narrow high-volume tasks, run a small model of your own.
+>
+> Rosa's version: don't send every customer to the head baker. The junior handles the simple orders; Rosa takes the wedding cakes.
 
     cost = Σ_models share_m × (tokens_in × price_in + tokens_out × price_out)
 
@@ -120,9 +142,17 @@ print(f"concurrency needed: {lam * w:.0f} requests in flight")
 
 ### Designing and validating a router
 
+> **💡 In plain words**
+>
+> A **router** is a small, cheap model that predicts how hard each request is, from clues like the type of task, its length and how confident the search was, and sends it to the small or the large AI model accordingly. A **cascade** is an alternative: always try the small model first, check its answer, and escalate only if it fails, at the cost of extra time on hard requests.
+>
+> How to prove it works: replay past requests through each routing rule, score the answers, and draw a chart of cost against quality as the [cut-off](glossary.md#g-score "Most models output a score between 0 and 1, roughly the chance of the event. A threshold is the cut-off above which we act on it.") moves. Then run it silently alongside the live system, then on a share of real traffic, while watching quality.
+>
+> The simulated results show the typical pattern: routing alone saves the most but drops quality too far; a cascade keeps quality but is too slow; the right setting is in between, and you find it by measuring.
+
 - **Router:** a cheap classifier (or the small model's own confidence) predicts difficulty, using features like task type, length, retrieval scores and user tier. Optionally a *cascade*: the small model answers, a verifier checks, and failures escalate.
 - **Latency SLO:** cascades add the small model's time to hard requests, so the p99 budget (here 2 s) limits how much cascading you can afford. Stream and set per-tier timeouts.
-- **[Validation](glossary.md#g-split "Past data is divided into three parts: one to learn from (training), one to tune settings on (validation), and one kept locked away to give an honest final score (test)."):** replay logged traffic offline through each policy with quality [labels](glossary.md#g-label "The answer we want the model to predict, recorded for past cases: what actually happened.") (human or [calibrated](glossary.md#g-calibration "Whether a model's probabilities can be taken literally: of all the cases it calls 20% likely, do about 20% happen?") judge), plot cost against quality as the [threshold](glossary.md#g-score "Most models output a score between 0 and 1, roughly the chance of the event. A threshold is the cut-off above which we act on it.") moves, then [shadow](glossary.md#g-abtest "An A/B test runs the old and new versions side by side on real traffic and compares outcomes. Shadow mode runs the new version silently alongside the old one, without acting on its answers."), then A/B with quality [guardrails](glossary.md#g-guardrails "Checks and limits placed around an AI system: what goes in, what comes out, and what actions it may take."). Keep monitoring the escalation rate, quality per route and [drift](glossary.md#g-drift "When the data coming into a live model gradually (or suddenly) differs from the data it was trained on, so its predictions become less reliable.") in the difficulty mix.
+- **[Validation](glossary.md#g-split "Past data is divided into three parts: one to learn from (training), one to tune settings on (validation), and one kept locked away to give an honest final score (test)."):** replay logged traffic offline through each policy with quality [labels](glossary.md#g-label "The answer we want the model to predict, recorded for past cases: what actually happened.") (human or [calibrated](glossary.md#g-calibration "Whether a model's probabilities can be taken literally: of all the cases it calls 20% likely, do about 20% happen?") judge), plot cost against quality as the threshold moves, then [shadow](glossary.md#g-abtest "An A/B test runs the old and new versions side by side on real traffic and compares outcomes. Shadow mode runs the new version silently alongside the old one, without acting on its answers."), then A/B with quality [guardrails](glossary.md#g-guardrails "Checks and limits placed around an AI system: what goes in, what comes out, and what actions it may take."). Keep monitoring the escalation rate, quality per route and [drift](glossary.md#g-drift "When the data coming into a live model gradually (or suddenly) differs from the data it was trained on, so its predictions become less reliable.") in the difficulty mix.
 
 ```python
 # Model routing: send easy requests to a small model, escalate the hard ones. Check cost, p99, quality.
