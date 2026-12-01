@@ -26,6 +26,8 @@
 >
 > **My update for the tech lead, in plain language:** *Interview practice only: standard coding techniques, each tied to a real task in our system.*
 
+New words in this chapter, explained in the glossary:[Idempotency](glossary.md#g-idempotency)[Caching](glossary.md#g-cache)[Reinforcement learning, reward and policy](glossary.md#g-rl)[Reranker and top-k](glossary.md#g-rerank)[Transformer and attention](glossary.md#g-transformer)[Pre-training, fine-tuning and LoRA](glossary.md#g-pretrain)[Retry, backoff and circuit breaker](glossary.md#g-retry)[Queue](glossary.md#g-queue)[Feature](glossary.md#g-feature)[Class imbalance (rare events)](glossary.md#g-imbalance)[Latency](glossary.md#g-latency)[Embedding](glossary.md#g-embedding)[Label (outcome)](glossary.md#g-label)[Vector database and index](glossary.md#g-vectordb)[Dataset and snapshot](glossary.md#g-dataset)
+
 The interviewer cares less about the answer than about how you get there. Use the same six steps every time: **clarify** (inputs, duplicates, empty cases), **examples** (including edge cases), **brute force** stated out loud with its complexity, **optimise** (what's repeated? what can a hash map, heap or two pointers remove?), **code** cleanly, and **test** by walking an example through and stating time and space.
 
 ![Euler's bridges of Königsberg](../art/dsa.svg)
@@ -131,7 +133,7 @@ print("all tests pass")
 
 ### The ML coding round: write the classics from scratch
 
-Many AI and ML loops add an ML-coding round. The AIMLInterviews guide lists 41 such problems, from softmax and k-means to KV caches and DPO losses. The four below are the ones most often expected from memory. Others are already in this course: attention (Chapter 9), sampling and KV cache (Chapter 11), contrastive loss (Chapter 14), LoRA (Chapter 10), DPO (Chapter 23), sliding-window memory (Chapter 25), retries with idempotency (Chapters 24 and 28).
+Many AI and ML loops add an ML-coding round. The AIMLInterviews guide lists 41 such problems, from softmax and k-means to KV caches and DPO losses. The four below are the ones most often expected from memory. Others are already in this course: [attention](glossary.md#g-transformer "The design behind modern language models. Attention lets every word look at every other word and decide which ones matter for its meaning.") (Chapter 9), sampling and KV cache (Chapter 11), contrastive loss (Chapter 14), [LoRA](glossary.md#g-pretrain "Pre-training is the huge, general first education of a model on vast amounts of text. Fine-tuning is a short extra training on your own examples to specialise it. LoRA is a cheap way to fine-tune by adding a small adapter instead of changing the whole model.") (Chapter 10), DPO (Chapter 23), sliding-window memory (Chapter 25), [retries](glossary.md#g-retry "Retrying repeats a failed request. Backoff waits longer between each retry. A circuit breaker stops sending requests altogether for a while when a service is clearly down.") with idempotency (Chapters 24 and 28).
 
 ```python
 # The ML coding round: classics you may be asked to write from scratch
@@ -192,9 +194,9 @@ print(f"ROC-AUC mine {roc_auc(y, s):.4f}  sklearn {roc_auc_score(y, s):.4f}")
 
 ### Problem 4: a limit order book
 
-An order book holds resting buy orders (bids) and sell orders (asks). An incoming order matches against the best opposite price, earliest order first (price-time priority), and any remainder rests on the book. Two heaps give O(log n) inserts and O(1) best-price lookups. Cancellations are marked and lazily removed when they reach the top. In real exchanges, each price level is a FIFO queue in a sorted map, and the matching engine is single-threaded per instrument for determinism.
+An order book holds resting buy orders (bids) and sell orders (asks). An incoming order matches against the best opposite price, earliest order first (price-time priority), and any remainder rests on the book. Two heaps give O(log n) inserts and O(1) best-price lookups. Cancellations are marked and lazily removed when they reach the top. In real exchanges, each price level is a FIFO [queue](glossary.md#g-queue "A waiting line of tasks. When work arrives faster than it can be done, the queue grows, and so does the wait.") in a sorted map, and the matching engine is single-threaded per instrument for determinism.
 
-**Why it matters in high-frequency trading:** the book *is* the market's state. Features like the bid–ask spread, mid-price, order-book imbalance (bid volume minus ask volume, divided by their sum) and queue position are short-horizon predictors of price moves. And at HFT speeds, latency (microseconds), memory layout and determinism matter more than model complexity, which is why such systems are written in C++ or Rust, with Python for research.
+**Why it matters in high-frequency trading:** the book *is* the market's state. [Features](glossary.md#g-feature "One piece of information about each case that the model can use, such as an amount, a date or a count. A model's inputs are its features.") like the bid–ask spread, mid-price, order-book [imbalance](glossary.md#g-imbalance "When one outcome is far rarer than the other, which is true of fraud, failures and market shocks.") (bid volume minus ask volume, divided by their sum) and queue position are short-horizon predictors of price moves. And at HFT speeds, [latency](glossary.md#g-latency "How long one request takes, from asking to getting the answer.") (microseconds), memory layout and determinism matter more than model complexity, which is why such systems are written in C++ or Rust, with Python for research.
 
 ```python
 # A limit order book: price-time priority with two heaps and lazy cancellation
@@ -260,7 +262,7 @@ assert ob.top() == (98.5, 101.0)
 | set   | No              | Yes     | No          | O(1) average | Membership tests, de-duplication, set algebra                  |
 | dict  | Insertion order | Yes     | Unique keys | O(1) average | Key → value mappings, counting, caches                         |
 
-**NumPy versus pandas:** a NumPy array is one block of a single dtype with positional indexing and fast vectorised maths: model inputs, matrices, embeddings. A pandas DataFrame is a labelled table of columns that can each have a different type, with indexes, joins, group-bys, missing-value handling and time series: price histories, position extracts, feature engineering. pandas is built on NumPy, and `.to_numpy()` hands the numbers to a model.
+**NumPy versus pandas:** a NumPy array is one block of a single dtype with positional indexing and fast vectorised maths: model inputs, matrices, [embeddings](glossary.md#g-embedding "A list of numbers that represents the meaning of a piece of text (or an image), so that similar meanings end up as similar numbers."). A pandas DataFrame is a [labelled](glossary.md#g-label "The answer we want the model to predict, recorded for past cases: what actually happened.") table of columns that can each have a different type, with [indexes](glossary.md#g-vectordb "A database built to store embeddings and quickly find the ones closest to a query. The index is the structure that makes that search fast."), joins, group-bys, missing-value handling and time series: price histories, position extracts, feature engineering. pandas is built on NumPy, and `.to_numpy()` hands the numbers to a model.
 
 **Cleaning a market-data extract:** *duplicates*: decide the business key and which version wins (here, the latest correction per ticker and date). *Missing values*: ask whether missingness is informative (a stock that didn't trade was probably suspended), add an indicator, impute with training-set statistics or use a model that handles NaNs. Never forward-fill across a gap you couldn't have known about. *Outliers*: flag with IQR or z-scores, then investigate. A −40% day may be a genuine crash to keep, or a missed stock split to fix, not an error to delete.
 
@@ -310,7 +312,7 @@ print(clean[["ticker", "ret_pct", "ret_pct_missing", "ret_outlier"]].to_string(i
 
 📄 [`code/30-dsa/c48_python_basics.py`](../code/30-dsa/c48_python_basics.py). Output when run:
 
-    membership: list 11.79 ms vs set 2.3 µs | unique sectors ['energy', 'tech']
+    membership: list 6.98 ms vs set 1.9 µs | unique sectors ['energy', 'tech']
     lists can't be dict keys: unhashable type: 'list'
     numpy dtype: float64 | pandas dtypes: {'ticker': 'str', 'close': 'float64', 'sector': 'str'}
     pandas sits on numpy: ndarray
@@ -360,7 +362,7 @@ print("streamed total notional matches:", np.isclose(sum(b.notional.sum() for b 
 
 📄 [`code/30-dsa/c43_python.py`](../code/30-dsa/c43_python.py). Output when run:
 
-    loop 25 ms vs vectorised 3.3 ms  (same result: True)
+    loop 20 ms vs vectorised 2.7 ms  (same result: True)
        pod  trades   notional
     credit   50323 91569357.0
     equity   49621 89074597.0

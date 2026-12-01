@@ -4,13 +4,13 @@
 
 *Asked in: PwC · Stage 1 · Q1 · Wipro · Round 1 · Q2 · Accenture GenAI · R1 · Q5 · Accenture AI/ML · R1 · Q3 · Accenture AI/ML · R2 · Q10*
 
-> Walk through a full RAG architecture: document loading, chunking, embeddings, indexing, retrieval, and generation.
+> Walk through a full [RAG](glossary.md#g-rag "A way of answering questions where the system first retrieves the relevant passages from your own documents, then the AI writes an answer using only those, with references.") architecture: document loading, [chunking](glossary.md#g-chunk "Cutting long documents into smaller passages so the right piece can be found and handed to the AI."), [embeddings](glossary.md#g-embedding "A list of numbers that represents the meaning of a piece of text (or an image), so that similar meanings end up as similar numbers."), indexing, retrieval, and generation.
 
-> How does RAG work end-to-end, and why do we need a vector database?
+> How does RAG work end-to-end, and why do we need a [vector database](glossary.md#g-vectordb "A database built to store embeddings and quickly find the ones closest to a query. The index is the structure that makes that search fast.")?
 
 > Explain the complete lifecycle of a RAG pipeline.
 
-> Why use an LLM in RAG instead of simply retrieving documents?
+> Why use an [LLM](glossary.md#g-llm "An AI model trained on enormous amounts of text to predict the next piece of text. That simple skill, at scale, lets it answer questions, summarise and write.") in RAG instead of simply retrieving documents?
 
 > **📁 The case file · Chapter 12** · fund stage: **Read**
 >
@@ -24,9 +24,11 @@
 >
 > **Next:** Chapter 13: reading PDF documents correctly.
 >
-> **My update for the tech lead, in plain language:** *The assistant now answers only from our own company reports, broker research and legal agreements with banks, quotes the page it used, and says 'not found' when the answer isn't there. I chose this over retraining a model on our documents because the documents change and retraining wouldn't keep up, and because quotes make every answer checkable. The risk is answers that look sourced but aren't, so I check that each quote really appears on the page cited.*
+> **My update for the tech lead, in plain language:** *The assistant now answers only from our own company reports, broker research and legal agreements with banks, quotes the page it used, and says 'not found' when the answer isn't there. I chose this over [retraining](glossary.md#g-retrain "Training a model again on more recent data so it keeps up with a changing world.") a model on our documents because the documents change and retraining wouldn't keep up, and because quotes make every answer checkable. The risk is answers that look sourced but aren't, so I check that each quote really appears on the page cited.*
 
-A PM asked: "Can the counterparty terminate our swaps if our NAV falls 25% in a month?" The answer sits in a 90-page ISDA schedule. An LLM on its own will answer fluently and possibly wrongly. Retrieval-augmented generation (Lewis et al., 2020) turns a closed-book exam into an open-book one. Find the right pages first, then answer only from them, and show your working.
+New words in this chapter, explained in the glossary:[Retrieval-augmented generation (RAG)](glossary.md#g-rag)[Chunking](glossary.md#g-chunk)[Embedding](glossary.md#g-embedding)[Vector database and index](glossary.md#g-vectordb)[Large language model (LLM)](glossary.md#g-llm)[Retraining](glossary.md#g-retrain)[NAV (net asset value)](glossary.md#g-nav)[ISDA agreement](glossary.md#g-isda)[Parsing](glossary.md#g-parse)[Multimodal model, OCR and vision-language model](glossary.md#g-multimodal)[Search by meaning and keyword search (hybrid search)](glossary.md#g-semantic)[Reranker and top-k](glossary.md#g-rerank)[Prompt and prompt engineering](glossary.md#g-prompt)[Guardrails](glossary.md#g-guardrails)[Token](glossary.md#g-token)[Precision and recall](glossary.md#g-precrec)[Temperature](glossary.md#g-temperature)[Latency](glossary.md#g-latency)[Hallucination](glossary.md#g-hallucination)[Golden set (evaluation set)](glossary.md#g-golden)[Monitoring and alerts](glossary.md#g-monitoring)[Drift](glossary.md#g-drift)[Pre-training, fine-tuning and LoRA](glossary.md#g-pretrain)[Context window](glossary.md#g-context)
+
+A PM asked: "Can the counterparty terminate our swaps if our [NAV](glossary.md#g-nav "The total value of everything a fund owns, minus what it owes.") falls 25% in a month?" The answer sits in a 90-page [ISDA](glossary.md#g-isda "The standard legal contract between a fund and a bank for trading derivatives. Its schedule sets conditions, such as when the bank may end all the trades.") schedule. An LLM on its own will answer fluently and possibly wrongly. Retrieval-augmented generation (Lewis et al., 2020) turns a closed-book exam into an open-book one. Find the right pages first, then answer only from them, and show your working.
 
 ![Callimachus and the Pinakes](../art/rag.svg)
 
@@ -46,7 +48,7 @@ A PM asked: "Can the counterparty terminate our swaps if our NAV falls 25% in a 
 
 **Load**SharePoint, S3, email, plus ACLs
 
-**Parse**Layout, tables, OCR
+**[Parse](glossary.md#g-parse "Reading a document's structure correctly: which parts are headings, paragraphs, tables and figures, and in what order.")**Layout, tables, [OCR](glossary.md#g-multimodal "A multimodal model handles more than one kind of input, such as text and images, together. OCR turns pictures of text into text. A vision-language model can describe and answer questions about images.")
 
 **Clean**Boilerplate, duplicates, versions
 
@@ -54,32 +56,32 @@ A PM asked: "Can the counterparty terminate our swaps if our NAV falls 25% in a 
 
 **Embed**Versioned model
 
-**Index**Vector + BM25 + filters
+**Index**Vector + [BM25](glossary.md#g-semantic "Search by meaning finds text that says the same thing in different words. Keyword search finds exact words and codes. Hybrid search runs both and combines the results.") + filters
 
 #### Online: a question
 
 **Query**Auth, rewrite, filters
 
-**Retrieve**Hybrid, top 30–50
+**Retrieve**Hybrid, [top 30](glossary.md#g-rerank "Top-k means keeping only the k best search results. A reranker is a second, more careful step that re-orders a shortlist so the best results really are at the top.")–50
 
 **Rerank**Cross-encoder, top 3–8
 
-**Prompt**Numbered sources
+**[Prompt](glossary.md#g-prompt "A prompt is the instruction and information given to a language model. Prompt engineering is writing those instructions so the model reliably does what you want, often with examples.")**Numbered sources
 
 **Generate**Cite or abstain
 
-**Verify**Citations, guardrails, logs
+**Verify**Citations, [guardrails](glossary.md#g-guardrails "Checks and limits placed around an AI system: what goes in, what comes out, and what actions it may take."), logs
 
 ### Stage by stage
 
 - **Document loading.** Connectors for each source, carrying permissions (ACLs) and metadata (version, date, owner) along with the text. Incremental: hash each file and re-process only what changed.
 - **Parsing.** The hard part, covered in Chapter 13: reading order, tables, scans, charts.
-- **Chunking.** Units small enough to be precise and big enough to make sense alone, typically 200–500 tokens, split on structure, each carrying doc, page, section and version (Chapter 15).
+- **Chunking.** Units small enough to be precise and big enough to make sense alone, typically 200–500 [tokens](glossary.md#g-token "The small pieces of text an AI model reads and writes: whole words, parts of words or punctuation. Cost and limits are counted in tokens."), split on structure, each carrying doc, page, section and version (Chapter 15).
 - **Embeddings.** A bi-encoder maps each chunk and each query into the same vector space. Similar meaning means a high cosine similarity (Chapter 16).
 - **Indexing.** An approximate nearest-neighbour index (HNSW) for vectors, an inverted index for BM25 keywords, and metadata fields for filtering.
-- **Retrieval.** Optional query rewriting, then hybrid search (dense + BM25, fused), filtered by the user's permissions and by version. Retrieve wide for recall.
+- **Retrieval.** Optional query rewriting, then hybrid search (dense + BM25, fused), filtered by the user's permissions and by version. Retrieve wide for [recall](glossary.md#g-precrec "Precision: of the cases we flagged, how many were real. Recall: of all the real cases, how many we flagged.").
 - **Reranking.** A cross-encoder reads query and chunk *together* and rescores the shortlist. It's slower but far more precise, so keep only the best few (Chapter 17).
-- **Generation.** A prompt with numbered sources, the rule "answer only from sources and cite them", and a way out: "Not found". Low temperature.
+- **Generation.** A prompt with numbered sources, the rule "answer only from sources and cite them", and a way out: "Not found". Low [temperature](glossary.md#g-temperature "A setting that controls how adventurous a language model's word choices are. Low gives consistent, predictable answers; high gives varied, creative ones.").
 - **Post-processing.** Check every citation exists and supports its sentence, apply guardrails (Chapter 20), and log everything for evaluation (Chapter 21).
 
 ### The maths
@@ -94,11 +96,11 @@ A PM asked: "Can the counterparty terminate our swaps if our NAV falls 25% in a 
 
 ### Why use an LLM at all, instead of just returning documents?
 
-Retrieval returns *documents*. People asked a *question*. The LLM does what search can't: it synthesises across several chunks (a definition on page 3 and an exclusion on page 12), extracts the exact value, adapts to follow-ups, reasons about conditions ("a termination event if NAV falls 25% in one month, unless cured within 3 business days"), and formats the answer for the reader. The trade-offs are cost, latency and the risk of hallucination, which is why the answer must cite. Plain search is still better for navigation ("open the Goldman ISDA"), exhaustive lists, and when users need to read the source themselves. Many products show both: an answer with citations above, the ranked documents below.
+Retrieval returns *documents*. People asked a *question*. The LLM does what search can't: it synthesises across several chunks (a definition on page 3 and an exclusion on page 12), extracts the exact value, adapts to follow-ups, reasons about conditions ("a termination event if NAV falls 25% in one month, unless cured within 3 business days"), and formats the answer for the reader. The trade-offs are cost, [latency](glossary.md#g-latency "How long one request takes, from asking to getting the answer.") and the risk of [hallucination](glossary.md#g-hallucination "When an AI model states something false with confidence, often a plausible-sounding detail it made up."), which is why the answer must cite. Plain search is still better for navigation ("open the Goldman ISDA"), exhaustive lists, and when users need to read the source themselves. Many products show both: an answer with citations above, the ranked documents below.
 
 ### The lifecycle, beyond the first deploy
 
-Build (ingest, parse, chunk, embed, index) → serve (retrieve, rerank, generate, verify) → evaluate (golden set, per-stage metrics) → monitor (drift, feedback, cost) → maintain (incremental re-indexing, re-embedding on model upgrades, retiring superseded documents, refreshing the golden set) → improve (retrieval, prompts, models), and round again. Most of a RAG system's life is in the last four boxes.
+Build (ingest, parse, chunk, embed, index) → serve (retrieve, rerank, generate, verify) → evaluate ([golden set](glossary.md#g-golden "A fixed collection of test questions with known correct answers, used to measure an AI system every time something changes."), per-stage metrics) → [monitor](glossary.md#g-monitoring "Continuously measuring a live system, its inputs and its results, with alerts when something moves outside the normal range.") ([drift](glossary.md#g-drift "When the data coming into a live model gradually (or suddenly) differs from the data it was trained on, so its predictions become less reliable."), feedback, cost) → maintain (incremental re-indexing, re-embedding on model upgrades, retiring superseded documents, refreshing the golden set) → improve (retrieval, prompts, models), and round again. Most of a RAG system's life is in the last four boxes.
 
 ### If RAG is on your CV, be ready to defend it
 
@@ -192,7 +194,7 @@ Keeping knowledge in documents we can update, restrict and quote, rather than in
 
 **Why this**
 
-RAG keeps knowledge in documents you can update, permission and cite, rather than in model weights. It's cheaper than fine-tuning and auditable, which is what an enterprise needs.
+RAG keeps knowledge in documents you can update, permission and cite, rather than in model weights. It's cheaper than [fine-tuning](glossary.md#g-pretrain "Pre-training is the huge, general first education of a model on vast amounts of text. Fine-tuning is a short extra training on your own examples to specialise it. LoRA is a cheap way to fine-tune by adding a small adapter instead of changing the whole model.") and auditable, which is what an enterprise needs.
 
 **Where it breaks**
 
@@ -222,7 +224,7 @@ RAG for knowledge that changes, needs citations or has permissions. Fine-tuning 
 What's query rewriting?  
 Turning a chatty follow-up ("and Morgan Stanley?") into a standalone query using the conversation, or generating several variants (multi-query) or a hypothetical answer to embed (HyDE).
 
-Long-context models make RAG obsolete?  
+[Long-context](glossary.md#g-context "The maximum amount of text a language model can consider at once, including the question, any documents provided and its answer.") models make RAG obsolete?  
 Not for enterprise. Cost and latency scale with tokens, models still miss facts buried mid-context, and you still need permissions and citations.
 
 ---

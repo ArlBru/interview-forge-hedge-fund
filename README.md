@@ -6,6 +6,7 @@ This is the companion to the [insurance edition](https://github.com/ArlBru/inter
 
 > 🌐 **Read the interactive course:** [arlbru.github.io/interview-forge-hedge-fund](https://arlbru.github.io/interview-forge-hedge-fund/) (served from [`docs/index.html`](docs/index.html))
 > 📖 **Read it here on GitHub:** start at the [Prelude](chapters/00-prelude.md)
+> 📖 **New to the vocabulary?** Start with [the words, explained](chapters/glossary.md)
 > 🗺️ **Find your question:** [question map](questions/README.md) (124 interview questions → chapters)
 
 From [A(rl)I-math](#credits), taught by **Arli Bru**: the mathematics of ML through history, philosophy, art and code.
@@ -18,6 +19,7 @@ Each chapter follows the same shape:
 
 | Part | What it gives you |
 |---|---|
+| 📖 **The glossary** | Every technical term (latency, token, embedding, drift and dozens more) in plain English, each with a story from Rosa's corner bakery (a story within the story), an example from the course's business, and links to every chapter where it appears ([`chapters/glossary.md`](chapters/glossary.md)). In the chapters, each term links to its entry |
 | 🏛️ **The muse** | A story from myth, philosophy, literature or art history, with an original chalk drawing ([`art/`](art)), so the idea has something to hang on to |
 | 🖼️ **The painting** (add-on) | A renowned public-domain painting whose scene carries the same idea, sketched in chalk with the model drawn on top: attention lines across *The Last Supper*, a `[MASK]` over Vermeer's hidden Cupid, the `interrupt()` in the gap of *The Creation of Adam* ([`art/paintings/`](art/paintings)) |
 | ∑ **The maths** | The equations that matter, explained in plain words |

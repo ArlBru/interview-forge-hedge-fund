@@ -6,9 +6,9 @@
 
 > Design an enterprise document intelligence system that processes PDFs, extracts information, and answers questions with source citations.
 
-> How would you build a production-ready RAG app for thousands of documents?
+> How would you build a production-ready [RAG](glossary.md#g-rag "A way of answering questions where the system first retrieves the relevant passages from your own documents, then the AI writes an answer using only those, with references.") app for thousands of documents?
 
-> Design an enterprise-grade RAG application, or an architecture for a GenAI application, handling thousands of concurrent queries.
+> Design an enterprise-grade RAG application, or an architecture for a GenAI application, handling thousands of [concurrent](glossary.md#g-concurrency "Doing many tasks in overlapping time instead of one after another. Async is a way of doing this when most of the time is spent waiting, for example for a website or provider to reply.") queries.
 
 > **📁 The case file · Chapter 19** · fund stage: **Investigate**
 >
@@ -20,11 +20,13 @@
 >
 > **Why it matters to Optional Stopping:** Every figure in a risk report can be traced back to the page it came from.
 >
-> **Next:** Chapter 20: protecting it from planted instructions.
+> **Next:** Chapter 20: protecting it from [planted instructions](glossary.md#g-injection "An attack where hidden instructions are planted in text the AI will read, to make it do something it shouldn't.").
 >
 > **My update for the tech lead, in plain language:** *The platform now extracts the bank, the loss level that lets it end the contract, and the time allowed to fix it with the exact quote and page for each figure, checks them automatically and sends doubtful ones to a person. That makes every figure auditable. The trade-off is that some extractions wait for a human, which I think is right for anything that feeds a risk or payment decision.*
 
-Compliance gave us the acceptance test: "Every number the system gives me, I want to click and see the exact place on the exact page it came from." That one sentence shapes the whole design. Provenance isn't a feature added at the end. It's a field carried from parse to answer.
+New words in this chapter, explained in the glossary:[Retrieval-augmented generation (RAG)](glossary.md#g-rag)[Concurrency, async and parallel processing](glossary.md#g-concurrency)[Prompt injection](glossary.md#g-injection)[Feature](glossary.md#g-feature)[Parsing](glossary.md#g-parse)[ISDA agreement](glossary.md#g-isda)[Probability score and threshold (cut-off)](glossary.md#g-score)[Training, validation and test data](glossary.md#g-split)[Multimodal model, OCR and vision-language model](glossary.md#g-multimodal)[Chunking](glossary.md#g-chunk)[Vector database and index](glossary.md#g-vectordb)[Reranker and top-k](glossary.md#g-rerank)[Queue](glossary.md#g-queue)[Idempotency](glossary.md#g-idempotency)[Retry, backoff and circuit breaker](glossary.md#g-retry)[Large language model (LLM)](glossary.md#g-llm)[NAV (net asset value)](glossary.md#g-nav)[Model routing](glossary.md#g-routing)[Information barrier](glossary.md#g-barrier)[Embedding](glossary.md#g-embedding)[Caching](glossary.md#g-cache)[API, service and rate limit](glossary.md#g-api)[Precision and recall](glossary.md#g-precrec)[Batching](glossary.md#g-batching)[Fallback](glossary.md#g-fallback)[Token](glossary.md#g-token)[p99 (the slowest 1%)](glossary.md#g-p99)[Accuracy, and why it misleads on rare events](glossary.md#g-accuracy)[Label (outcome)](glossary.md#g-label)[Golden set (evaluation set)](glossary.md#g-golden)
+
+Compliance gave us the acceptance test: "Every number the system gives me, I want to click and see the exact place on the exact page it came from." That one sentence shapes the whole design. Provenance isn't a [feature](glossary.md#g-feature "One piece of information about each case that the model can use, such as an amount, a date or a count. A model's inputs are its features.") added at the end. It's a field carried from [parse](glossary.md#g-parse "Reading a document's structure correctly: which parts are headings, paragraphs, tables and figures, and in what order.") to answer.
 
 ![Pacioli and double-entry bookkeeping](../art/docintel.svg)
 
@@ -44,7 +46,7 @@ Compliance gave us the acceptance test: "Every number the system gives me, I wan
 
 **Upload or sync**Hash, dedupe, version, ACL
 
-**Route + parse**Layout, OCR, tables, figures (Ch. 10)
+**Route + parse**Layout, [OCR](glossary.md#g-multimodal "A multimodal model handles more than one kind of input, such as text and images, together. OCR turns pictures of text into text. A vision-language model can describe and answer questions about images."), tables, figures (Ch. 10)
 
 **Extract**Schema-first fields with evidence
 
@@ -52,7 +54,7 @@ Compliance gave us the acceptance test: "Every number the system gives me, I wan
 
 **Human review**Low confidence only
 
-**Store**SQL fields + chunk index
+**Store**SQL fields + [chunk](glossary.md#g-chunk "Cutting long documents into smaller passages so the right piece can be found and handed to the AI.") [index](glossary.md#g-vectordb "A database built to store embeddings and quickly find the ones closest to a query. The index is the structure that makes that search fast.")
 
 #### Question answering
 
@@ -60,7 +62,7 @@ Compliance gave us the acceptance test: "Every number the system gives me, I wan
 
 **Retrieve**Hybrid + ACL + latest version
 
-**Rerank**
+**[Rerank](glossary.md#g-rerank "Top-k means keeping only the k best search results. A reranker is a second, more careful step that re-orders a shortlist so the best results really are at the top.")**
 
 **Answer**Numbered sources
 
@@ -68,20 +70,20 @@ Compliance gave us the acceptance test: "Every number the system gives me, I wan
 
 **Audit log**
 
-- **Ingestion at scale.** An object store plus a queue (SQS, Service Bus, Kafka) and stateless parse workers that autoscale on queue depth. Each step is idempotent and keyed by file hash, so retries are safe. Failed documents go to a dead-letter queue with the reason.
-- **Extraction.** Schema-first: define the fields (counterparty, termination events, thresholds, dates) as a typed model, and have the LLM or document-AI fill it with an *evidence quote and page* for each field. Validate types and business rules, and check the quote really appears on that page. Failures go to retry-with-errors, then to human review.
-- **Two stores, two kinds of question.** Extracted fields go to SQL ("which ISDAs have a NAV trigger below 30%?" is a query, not a retrieval). Chunks go to a hybrid index for open questions. A router decides which, or calls both.
+- **Ingestion at scale.** An object store plus a [queue](glossary.md#g-queue "A waiting line of tasks. When work arrives faster than it can be done, the queue grows, and so does the wait.") (SQS, Service Bus, Kafka) and stateless parse workers that autoscale on queue depth. Each step is [idempotent](glossary.md#g-idempotency "Designing an action so that doing it twice has the same effect as doing it once. Essential when requests may be retried.") and keyed by file hash, so [retries](glossary.md#g-retry "Retrying repeats a failed request. Backoff waits longer between each retry. A circuit breaker stops sending requests altogether for a while when a service is clearly down.") are safe. Failed documents go to a dead-letter queue with the reason.
+- **Extraction.** Schema-first: define the fields (counterparty, termination events, thresholds, dates) as a typed model, and have the [LLM](glossary.md#g-llm "An AI model trained on enormous amounts of text to predict the next piece of text. That simple skill, at scale, lets it answer questions, summarise and write.") or document-AI fill it with an *evidence quote and page* for each field. Validate types and business rules, and check the quote really appears on that page. Failures go to retry-with-errors, then to human review.
+- **Two stores, two kinds of question.** Extracted fields go to SQL ("which ISDAs have a [NAV](glossary.md#g-nav "The total value of everything a fund owns, minus what it owes.") trigger below 30%?" is a query, not a retrieval). Chunks go to a hybrid index for open questions. A [router](glossary.md#g-routing "Sending each request to the cheapest model that can handle it well, and only the hard ones to the expensive model.") decides which, or calls both.
 - **Citations.** Every chunk keeps doc ID, version, page and bounding box. The answer cites \[n\], the UI highlights the box on the page, and uncited sentences are rejected or flagged.
-- **Enterprise concerns.** ACLs enforced at retrieval time (never trust the LLM to withhold), information barriers (research that a pod may not see), PII handling, data residency, encryption, an audit trail of question, sources, answer and model version, and retention policies.
-- **Production-ready, for thousands of documents.** Incremental re-indexing, a versioned embedding model, a golden-set evaluation in CI, caching of frequent questions, rate limiting, cost tracking per tenant, dashboards for parse failures, retrieval recall and faithfulness, and a feedback button wired into the eval set.
+- **Enterprise concerns.** ACLs enforced at retrieval time (never trust the LLM to withhold), [information barriers](glossary.md#g-barrier "Rules and systems that stop confidential, price-sensitive information reaching people who must not use it to trade.") (research that a pod may not see), PII handling, data residency, encryption, an audit trail of question, sources, answer and model version, and retention policies.
+- **Production-ready, for thousands of documents.** Incremental re-indexing, a versioned [embedding](glossary.md#g-embedding "A list of numbers that represents the meaning of a piece of text (or an image), so that similar meanings end up as similar numbers.") model, a golden-set evaluation in CI, [caching](glossary.md#g-cache "Keeping recent answers ready so a repeated request doesn't have to be worked out again.") of frequent questions, [rate limiting](glossary.md#g-api "An API is the agreed way for one system to send requests to another. A rate limit is the maximum number of requests a provider accepts in a period; above it, they refuse (error 429)."), cost tracking per tenant, dashboards for parse failures, retrieval [recall](glossary.md#g-precrec "Precision: of the cases we flagged, how many were real. Recall: of all the real cases, how many we flagged.") and faithfulness, and a feedback button wired into the eval set.
 
 ### Thousands of concurrent queries
 
 - Stateless async API servers behind a load balancer, autoscaled on concurrency and queue depth. Each request is mostly waiting on I/O, so async throughout (Chapter 29).
-- Vector and search indexes replicated for reads and sharded by tenant or collection. Embedding of queries batched on GPU workers, and caches for frequent queries and embeddings.
-- An LLM gateway: rate limiting per tenant, retries and fallbacks (Chapter 28), model routing to cut cost (Chapter 26), streaming responses, token accounting.
+- Vector and search indexes replicated for reads and sharded by tenant or collection. Embedding of queries [batched](glossary.md#g-batching "Processing several requests together instead of one at a time, which uses the hardware more efficiently.") on GPU workers, and caches for frequent queries and embeddings.
+- An LLM gateway: rate limiting per tenant, retries and [fallbacks](glossary.md#g-fallback "A backup option the system switches to when the main one fails: another model, another provider or a saved answer.") (Chapter 28), model routing to cut cost (Chapter 26), streaming responses, [token](glossary.md#g-token "The small pieces of text an AI model reads and writes: whole words, parts of words or punctuation. Cost and limits are counted in tokens.") accounting.
 - Back-pressure and graceful degradation: when the LLM tier saturates, return ranked documents without a generated answer instead of timing out.
-- Load-test to the p99 SLO, then add headroom: about 70% utilisation (Chapter 26).
+- Load-test to the [p99](glossary.md#g-p99 "The time within which 99% of requests finish. It shows the experience of the unluckiest customers, which an average hides.") SLO, then add headroom: about 70% utilisation (Chapter 26).
 
 ### The code: extraction that must prove itself
 
@@ -145,7 +147,7 @@ Extracting each fact with its quote turns "the model said so" into "page 4 says 
 
 **How you'd know it's getting worse**
 
-- Accuracy of extracted facts on a checked sample.
+- [Accuracy](glossary.md#g-accuracy "Accuracy is the share of all predictions that were right. When the event is rare, a model that always says 'no' scores very high accuracy and is useless.") of extracted facts on a checked sample.
 - How often checks fail, by document type.
 - The size and age of the human-review queue.
 - Whether users find the highlighted evidence really supports the answer.
@@ -164,7 +166,7 @@ Typed extraction plus evidence turns "the model said so" into "page 4 says so". 
 
 **How you'd know it's getting worse**
 
-- Field-level accuracy on a labelled sample.
+- Field-level accuracy on a [labelled](glossary.md#g-label "The answer we want the model to predict, recorded for past cases: what actually happened.") sample.
 - Validation failure rate per template.
 - Review-queue size and age.
 - Citation click-through ("did the highlight support it?").
@@ -172,7 +174,7 @@ Typed extraction plus evidence turns "the model said so" into "page 4 says so". 
 
 ### 🎤 Say it in the room
 
-> "I design around provenance. Ingestion is event-driven: files land in object storage, a queue fans out to autoscaling parse workers that are idempotent by file hash, and failures go to a dead-letter queue. Parsing routes documents to layout parsers, OCR or vision models, and emits typed blocks with page and bounding box. Extraction is schema-first: an LLM fills a Pydantic model with an evidence quote and page per field. I validate types and business rules, check that the quote is really on that page, and send low-confidence cases to human review. Fields go to SQL for aggregate questions, chunks go to a hybrid index for open ones, and a router picks. Answers cite numbered sources mapped to page highlights. Permissions are enforced in retrieval, everything is audit-logged, and a golden set runs in CI so quality is measured, not hoped for."
+> "I design around provenance. Ingestion is event-driven: files land in object storage, a queue fans out to autoscaling parse workers that are idempotent by file hash, and failures go to a dead-letter queue. Parsing routes documents to layout parsers, OCR or vision models, and emits typed blocks with page and bounding box. Extraction is schema-first: an LLM fills a Pydantic model with an evidence quote and page per field. I validate types and business rules, check that the quote is really on that page, and send low-confidence cases to human review. Fields go to SQL for aggregate questions, chunks go to a hybrid index for open ones, and a router picks. Answers cite numbered sources mapped to page highlights. Permissions are enforced in retrieval, everything is audit-logged, and a [golden set](glossary.md#g-golden "A fixed collection of test questions with known correct answers, used to measure an AI system every time something changes.") runs in CI so quality is measured, not hoped for."
 
 ### Follow-ups they'll ask
 

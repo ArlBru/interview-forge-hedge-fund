@@ -47,4 +47,6 @@ for cid in re.findall(r'<section class="band ch" id="([\w-]+)"', src):
     src = src[:m] + card + src[m:]
     pgal.append(f'<a href="#{cid}">{art}<span><small>{no}</small><br>{pt}</span></a>')
 src = src.replace('@@PGALLERY@@', ''.join(pgal)); assert '@@' not in src
+sys.path.insert(0, str(B)); import glossary
+src = glossary.apply(src, 'hf').replace('</style>', glossary.CSS + '</style>', 1)
 (ROOT / "docs/index.html").write_text(src); print(len(src), "bytes")

@@ -4,7 +4,7 @@
 
 *Asked in: PwC · Stage 1 · Q8*
 
-> How would you extract useful information from messy PDFs with tables, charts, and multi-page dependencies, then make it searchable through RAG?
+> How would you extract useful information from messy PDFs with tables, charts, and multi-page dependencies, then make it searchable through [RAG](glossary.md#g-rag "A way of answering questions where the system first retrieves the relevant passages from your own documents, then the AI writes an answer using only those, with references.")?
 
 > **📁 The case file · Chapter 13** · fund stage: **Read**
 >
@@ -18,7 +18,9 @@
 >
 > **Next:** Chapter 14: reading charts and images.
 >
-> **My update for the tech lead, in plain language:** *Most bad answers traced back to the documents being read badly in the first place, so I've fixed the reading step: tables stay intact across pages, repeated headers are removed and every piece keeps its page number. I'll monitor how well each new document type is read, because a new layout from a supplier is the most common way this breaks.*
+> **My update for the tech lead, in plain language:** *Most bad answers traced back to the documents being read badly in the first place, so I've fixed the reading step: tables stay intact across pages, repeated headers are removed and every piece keeps its page number. I'll [monitor](glossary.md#g-monitoring "Continuously measuring a live system, its inputs and its results, with alerts when something moves outside the normal range.") how well each new document type is read, because a new layout from a supplier is the most common way this breaks.*
+
+New words in this chapter, explained in the glossary:[Retrieval-augmented generation (RAG)](glossary.md#g-rag)[Monitoring and alerts](glossary.md#g-monitoring)[Parsing](glossary.md#g-parse)[Label (outcome)](glossary.md#g-label)[Multimodal model, OCR and vision-language model](glossary.md#g-multimodal)[Large language model (LLM)](glossary.md#g-llm)[Chunking](glossary.md#g-chunk)[Hallucination](glossary.md#g-hallucination)[Golden set (evaluation set)](glossary.md#g-golden)
 
 The prime broker's monthly statement was a 40-page PDF. The positions table ran across nine pages, the running header "CONFIDENTIAL" appeared 40 times, and a chart of exposure by sector existed only as pixels. Naive text extraction produced soup: rows separated from their column names, and the header showing up as the most "relevant" sentence in the corpus.
 
@@ -40,15 +42,15 @@ The prime broker's monthly statement was a 40-page PDF. The positions table ran 
 
 A PDF stores glyphs at coordinates, not paragraphs and tables. Reconstructing structure is the job, and garbage in at parse time is garbage out of retrieval, however good your embedder.
 
-| Problem                                                 | Approach                                                                                                                                                                                                                  |
-|---------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Reading order, multi-column layouts                     | Layout-aware parsers: PyMuPDF and pdfplumber for digital PDFs; layout models and services (Azure AI Document Intelligence, AWS Textract, Google Document AI, Docling, Unstructured) for complex ones                      |
-| Scanned pages with no text layer                        | Detect empty text, then OCR. Keep the OCR confidence as metadata.                                                                                                                                                         |
-| Tables                                                  | Extract as structured rows. Store them as Markdown for the LLM, as row-sentences for retrieval ("TRD-00007: AAPL, sell, notional \$56,433"), and in SQL for totals and filters.                                           |
-| Tables spanning pages                                   | Stitch: same column count, starts at the top of the next page, repeated header dropped.                                                                                                                                   |
-| Charts and images                                       | Crop the region and send it to a vision-language model for a caption plus the underlying numbers, stored as a "figure" chunk with its page. Flag it as derived.                                                           |
-| Running headers, footers, page numbers                  | Remove lines that repeat on most pages. Otherwise they dominate similarity.                                                                                                                                               |
-| Multi-page dependencies ("see Schedule 2", definitions) | Keep the section hierarchy as a breadcrumb on every chunk. Link cross-references as metadata and pull the referenced chunk at query time. Use parent–child retrieval: match small chunks, read the larger parent section. |
+| Problem                                                 | Approach                                                                                                                                                                                                                                                                                                                                                              |
+|---------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Reading order, multi-column layouts                     | Layout-aware parsers: PyMuPDF and pdfplumber for digital PDFs; layout models and services (Azure AI Document Intelligence, AWS Textract, Google Document AI, Docling, Unstructured) for complex ones                                                                                                                                                                  |
+| Scanned pages with no text layer                        | Detect empty text, then [OCR](glossary.md#g-multimodal "A multimodal model handles more than one kind of input, such as text and images, together. OCR turns pictures of text into text. A vision-language model can describe and answer questions about images."). Keep the OCR confidence as metadata.                                                              |
+| Tables                                                  | Extract as structured rows. Store them as Markdown for the [LLM](glossary.md#g-llm "An AI model trained on enormous amounts of text to predict the next piece of text. That simple skill, at scale, lets it answer questions, summarise and write."), as row-sentences for retrieval ("TRD-00007: AAPL, sell, notional \$56,433"), and in SQL for totals and filters. |
+| Tables spanning pages                                   | Stitch: same column count, starts at the top of the next page, repeated header dropped.                                                                                                                                                                                                                                                                               |
+| Charts and images                                       | Crop the region and send it to a vision-language model for a caption plus the underlying numbers, stored as a "figure" [chunk](glossary.md#g-chunk "Cutting long documents into smaller passages so the right piece can be found and handed to the AI.") with its page. Flag it as derived.                                                                           |
+| Running headers, footers, page numbers                  | Remove lines that repeat on most pages. Otherwise they dominate similarity.                                                                                                                                                                                                                                                                                           |
+| Multi-page dependencies ("see Schedule 2", definitions) | Keep the section hierarchy as a breadcrumb on every chunk. Link cross-references as metadata and pull the referenced chunk at query time. Use parent–child retrieval: match small chunks, read the larger parent section.                                                                                                                                             |
 
 ### The code: stitched tables, stripped boilerplate, page provenance
 
@@ -140,13 +142,13 @@ Typed blocks (text, table, figure), each with page provenance, are what make cit
 - Rotated pages.
 - Handwriting.
 - Values read off chart images are approximate.
-- VLM extraction can hallucinate numbers, so validate it (Chapter 19).
+- VLM extraction can [hallucinate](glossary.md#g-hallucination "When an AI model states something false with confidence, often a plausible-sounding detail it made up.") numbers, so validate it (Chapter 19).
 
 **How you'd know it's getting worse**
 
 - Per-document parse metrics: characters per page, share of empty pages, table count, OCR confidence.
 - An alert when a new template's stats break the norm.
-- A small golden set of tables checked cell by cell.
+- A small [golden set](glossary.md#g-golden "A fixed collection of test questions with known correct answers, used to measure an AI system every time something changes.") of tables checked cell by cell.
 
 ### 🎤 Say it in the room
 
