@@ -344,7 +344,7 @@ print(clean[["ticker", "ret_pct", "ret_pct_missing", "ret_outlier"]].to_string(i
 
 📄 [`code/30-dsa/c48_python_basics.py`](../code/30-dsa/c48_python_basics.py). Output when run:
 
-    membership: list 7.32 ms vs set 1.9 µs | unique sectors ['energy', 'tech']
+    membership: list 8.84 ms vs set 2.1 µs | unique sectors ['energy', 'tech']
     lists can't be dict keys: unhashable type: 'list'
     numpy dtype: float64 | pandas dtypes: {'ticker': 'str', 'close': 'float64', 'sector': 'str'}
     pandas sits on numpy: ndarray
@@ -398,7 +398,7 @@ print("streamed total notional matches:", np.isclose(sum(b.notional.sum() for b 
 
 📄 [`code/30-dsa/c43_python.py`](../code/30-dsa/c43_python.py). Output when run:
 
-    loop 24 ms vs vectorised 2.8 ms  (same result: True)
+    loop 18 ms vs vectorised 2.8 ms  (same result: True)
        pod  trades   notional
     credit   50323 91569357.0
     equity   49621 89074597.0

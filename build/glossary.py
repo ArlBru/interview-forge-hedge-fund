@@ -1034,7 +1034,11 @@ G['earnings'] = ('Results announcement, 10-K and broker research', ['earnings(?:
  'Most sharp falls happen right after results announcements; the transcripts and 10-Ks are core reading for the assistant.',
  'The main moments and documents that move prices.')
 
-import re, html as _h
+import re, html as _h, os as _os, sys as _sys
+def _gx():
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import gextras
+    return gextras
 GROUPS = ["Data and testing", "Models and learning", "Maths and statistics", "Language AI", "Tools and frameworks", "Running it in production", "Engineering and infrastructure", "The business"]
 ORG = {"ins": "At Bernoulli Re", "hf": "At Optional Stopping"}
 SKIP = {"pre", "code", "script", "style", "svg", "a", "h1", "h2", "h3", "h4", "summary", "button", "label", "text", "title", "th", "select", "option", "aside"}
@@ -1104,15 +1108,19 @@ def apply(src, ed):
         body.append(f'<h3 class="gl-group">{grp}</h3><div class="gl-grid">')
         for gid, term, pats, group, d, story, ex, why in items:
             w = ''.join(f'<a href="#{cid}">{_h.escape(no)}</a>' for cid, no in where[gid][:10])
-            body.append(f'<article class="gl-entry" id="g-{gid}"><h4>{_h.escape(term)}</h4><p class="gl-def">{d}</p>'
+            gx = _gx(); spec = gx.X[gid]
+            art = gx.art(term, *spec['art'])
+            codeblk = (f'<div class="gl-code"><p class="gl-k">In code</p><div class="code"><pre><code class="py">{_h.escape(spec["code"])}</code></pre><button class="copy" type="button">Copy</button></div>'
+                       f'<div class="out">{_h.escape(gx.OUTPUT[gid])}</div></div>')
+            body.append(f'<article class="gl-entry" id="g-{gid}"><div class="gl-art">{art}</div><h4>{_h.escape(term)}</h4><p class="gl-def">{d}</p>'
                         f'<p><span class="gl-k">At Rosa\'s bakery</span>{story}</p>'
                         f'<p><span class="gl-k">{ORG[ed]}</span>{ex}</p>'
                         f'<p><span class="gl-k">Why it matters</span>{why}</p>'
-                        + (f'<p class="gl-where">Where you meet it: {w}</p>' if w else '') + '</article>')
+                        + codeblk + (f'<p class="gl-where">Where you meet it: {w}</p>' if w else '') + '</article>')
         body.append('</div>')
     sec = ('<section class="band gl" id="glossary"><div class="wrap"><div class="read">'
            '<p class="no">Glossary</p><h2>The words, explained</h2>'
-           '<p>Every technical term in this course, in plain English. Throughout the chapters, a term with a dotted underline links here: hover over it for a one-line definition, or click it for the full entry.</p>'
+           '<p>Every technical term in this course, in plain English, each with a story, a piece of math art and a short runnable code snippet. Throughout the chapters, a term with a dotted underline links here: hover over it for a one-line definition, or click it for the full entry.</p>'
            '<p>Each entry has a story within the story. Next to ' + ('Bernoulli Re' if ed == 'ins' else 'Optional Stopping') + ' there\'s a second, much smaller business: Rosa\'s corner bakery. Her ovens, queues, suppliers and over-eager nephew turn out to face the same problems as a large AI system, so each term is shown first in her shop and then in ours.</p>'
            f'<div class="gl-index">{idx}</div></div>{"".join(body)}</div></section>\n')
     i = src.index('<footer')
@@ -1127,18 +1135,21 @@ CSS = """a.gl{color:inherit;text-decoration:underline dotted;text-decoration-thi
 .gl-entry h4{font:600 18px Sora,sans-serif;margin:0 0 6px}.gl-entry p{font-size:15px;margin:0 0 .6em;line-height:1.55}
 .gl-def{font-weight:500}.gl-k{display:block;font:600 12.5px Sora,sans-serif;color:var(--blue);margin-bottom:2px}
 .gl-chapter{margin:-12px 0 24px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.gl-chapter span{color:var(--muted);margin-right:4px}.gl-chapter a{padding:2px 9px;border-radius:999px;background:var(--panel);text-decoration:none}
+.gl-art{background:#07090d;border-radius:12px;padding:4px;margin:-4px -4px 12px}.gl-art svg{display:block;width:100%;height:auto}.gl-code{margin-top:10px}.gl-code .code pre{font-size:12.5px;max-height:none;white-space:pre-wrap;word-break:break-word}.gl-code .out{font-size:12px}
 .gl-where{font-size:13.5px!important;color:var(--muted)}.gl-where a{margin-right:8px}
 """
 
 def markdown(ed, chapter_file):
     ents = entries(ed); L = ["# The words, explained", "",
-      "Every technical term in the course, in plain English. Each entry has a story within the story: Rosa's corner bakery, a small business with the same problems as a large AI system.", ""]
+      "Every technical term in the course, in plain English. Each entry has a piece of math art, a story within the story (Rosa's corner bakery, a small business with the same problems as a large AI system), an example from the course's business, and a short code snippet with its real output.", ""]
     L.append(" · ".join(f"[{t}](#g-{g})" for g, t, *_ in sorted(ents, key=lambda e: e[1].lower()))); L.append("")
     for grp in GROUPS:
         items = [e for e in ents if e[3] == grp]
         if not items: continue
         L += [f"## {grp}", ""]
         for gid, term, pats, group, d, story, ex, why in items:
-            L += [f'<a id="g-{gid}"></a>', f"### {term}", "", f"**{d}**", "", f"*At Rosa's bakery:* {story}", "",
-                  f"*{ORG[ed]}:* {ex}", "", f"*Why it matters:* {why}", ""]
+            gx = _gx()
+            L += [f'<a id="g-{gid}"></a>', f"### {term}", "", f'<img src="../art/glossary/{gid}.svg" alt="Math art: {term}" width="420">', "",
+                  f"**{d}**", "", f"*At Rosa's bakery:* {story}", "",
+                  f"*{ORG[ed]}:* {ex}", "", f"*Why it matters:* {why}", "", "```python", gx.X[gid]["code"], "```", "", "Output:", "", "```", gx.OUTPUT[gid], "```", ""]
     return "\n".join(L)
